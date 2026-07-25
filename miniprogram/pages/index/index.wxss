@@ -1,0 +1,570 @@
+/* ================================================================
+   Design Tokens & Shared Base  — imported by all pages
+   ================================================================ */
+
+/* 全局 button 重置：清除微信小程序 v2 默认上下 padding，保证文字垂直居中 */
+button {
+  padding-top: 0;
+  padding-bottom: 0;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Page shell */
+.page {
+  min-height: 100vh;
+  background: #0C0A18;
+  color: #EDE9FE;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  padding-bottom: 80rpx;
+}
+
+/* ── Section card ── */
+.section-card {
+  margin: 0 28rpx 20rpx;
+  padding: 32rpx 28rpx;
+  background: #13102A;
+  border-radius: 28rpx;
+  border: 1rpx solid rgba(139, 92, 246, 0.12);
+}
+
+.section-label {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: #6B5FA0;
+  margin-bottom: 24rpx;
+}
+
+/* ── Field labels ── */
+.field-label {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #C4B5FD;
+  margin-bottom: 4rpx;
+}
+.field-desc {
+  display: block;
+  font-size: 22rpx;
+  color: #5E5A7A;
+  line-height: 1.5;
+}
+.hint-text {
+  display: block;
+  font-size: 22rpx;
+  color: #6B5FA0;
+  margin-bottom: 14rpx;
+}
+
+/* ── Divider ── */
+.divider {
+  height: 1rpx;
+  background: rgba(139, 92, 246, 0.08);
+  margin: 24rpx 0;
+}
+
+/* ── Tags ── */
+.tag-required {
+  padding: 4rpx 14rpx;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1rpx solid rgba(239, 68, 68, 0.3);
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  color: #FCA5A5;
+  font-weight: 500;
+}
+.tag-optional {
+  padding: 4rpx 14rpx;
+  background: rgba(139, 92, 246, 0.12);
+  border: 1rpx solid rgba(139, 92, 246, 0.25);
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  color: #A78BFA;
+  font-weight: 500;
+}
+
+/* ── Upload zone ── */
+.upload-label-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+.upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx 32rpx;
+  border: 2rpx dashed rgba(139, 92, 246, 0.3);
+  border-radius: 20rpx;
+  background: rgba(139, 92, 246, 0.04);
+  gap: 12rpx;
+}
+.upload-icon {
+  font-size: 44rpx;
+  color: #7C5FC4;
+  font-weight: 300;
+  line-height: 1;
+}
+.upload-text {
+  font-size: 26rpx;
+  color: #7B7099;
+}
+
+/* ── Image preview ── */
+.preview-box {
+  margin-top: 4rpx;
+}
+.preview {
+  width: 100%;
+  height: 280rpx;
+  border-radius: 16rpx;
+  background: #0C0A18;
+}
+.preview-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+.btn-sm {
+  flex: 1;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1rpx solid rgba(139, 92, 246, 0.2);
+  color: #A78BFA;
+  font-size: 26rpx;
+  border-radius: 12rpx;
+  padding: 0;
+  height: 64rpx;
+  line-height: 64rpx;
+}
+.btn-danger {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1rpx solid rgba(239, 68, 68, 0.2);
+  color: #FCA5A5;
+}
+
+/* ── Atmosphere chips ── */
+.chip-scroll {
+  white-space: nowrap;
+  width: 100%;
+}
+.chip {
+  display: inline-block;
+  padding: 12rpx 28rpx;
+  margin-right: 14rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  color: #7B7099;
+  background: rgba(139, 92, 246, 0.07);
+  border: 1rpx solid rgba(139, 92, 246, 0.14);
+}
+.chip-active {
+  color: #fff;
+  background: #7C3AED;
+  border-color: #8B5CF6;
+  box-shadow: 0 4rpx 16rpx rgba(124, 58, 237, 0.4);
+}
+
+/* ── Toggle row ── */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+.toggle-info {
+  flex: 1;
+}
+.label.inline {
+  margin-bottom: 4rpx;
+}
+
+/* ── Param row (model / size pickers) ── */
+.param-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.picker-value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8rpx;
+  padding: 12rpx 20rpx;
+  background: rgba(139, 92, 246, 0.08);
+  border: 1rpx solid rgba(139, 92, 246, 0.15);
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #C4B5FD;
+  max-width: 260rpx;
+  white-space: nowrap;
+}
+.picker-value-model {
+  max-width: 420rpx;
+}
+.picker-value-model text:first-child {
+  white-space: nowrap;
+}
+.picker-arrow {
+  color: #6B5FA0;
+  font-size: 30rpx;
+  font-weight: 300;
+}
+
+/* ── Submit button ── */
+.btn-submit {
+  margin: 24rpx 28rpx 0;
+  padding: 0;
+  height: 96rpx;
+  line-height: 96rpx;
+  background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 600;
+  border-radius: 24rpx;
+  border: none;
+  box-shadow: 0 12rpx 40rpx rgba(109, 40, 217, 0.45);
+  letter-spacing: 2rpx;
+}
+.btn-submit[disabled] {
+  background: rgba(139, 92, 246, 0.2);
+  color: rgba(255, 255, 255, 0.3);
+  box-shadow: none;
+}
+
+/* ── Progress card ── */
+.progress-card {
+  margin: 20rpx 28rpx 0;
+  padding: 28rpx;
+  background: #13102A;
+  border-radius: 24rpx;
+  border: 1rpx solid rgba(139, 92, 246, 0.12);
+}
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+.progress-status {
+  font-size: 26rpx;
+  color: #C4B5FD;
+}
+.progress-pct {
+  font-size: 26rpx;
+  color: #8B5CF6;
+  font-weight: 600;
+}
+.progress-track {
+  height: 8rpx;
+  background: rgba(139, 92, 246, 0.12);
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8B5CF6, #A78BFA);
+  border-radius: 999rpx;
+  transition: width 0.6s ease;
+  box-shadow: 0 0 12rpx rgba(139, 92, 246, 0.6);
+}
+.progress-sub {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: #5E5A7A;
+}
+
+/* ── Result card ── */
+.result-card {
+  margin: 20rpx 28rpx 0;
+  background: #13102A;
+  border-radius: 28rpx;
+  border: 1rpx solid rgba(139, 92, 246, 0.15);
+  overflow: hidden;
+}
+.result-header {
+  padding: 24rpx 28rpx 0;
+}
+.result-img {
+  width: 100%;
+  display: block;
+  margin-top: 16rpx;
+}
+.btn-save {
+  display: block;
+  margin: 20rpx 28rpx 28rpx;
+  padding: 0;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 600;
+  border-radius: 20rpx;
+  border: none;
+  box-shadow: 0 8rpx 28rpx rgba(5, 150, 105, 0.35);
+  letter-spacing: 1rpx;
+}
+
+/* ── Legacy compat (kept for facade page) ── */
+.section {
+  margin: 0 28rpx 20rpx;
+}
+.label {
+  display: block;
+  font-size: 26rpx;
+  color: #6B5FA0;
+  margin-bottom: 12rpx;
+  font-weight: 500;
+}
+.picker {
+  padding: 16rpx 20rpx;
+  background: rgba(139, 92, 246, 0.08);
+  border: 1rpx solid rgba(139, 92, 246, 0.15);
+  border-radius: 12rpx;
+  color: #C4B5FD;
+  font-size: 28rpx;
+}
+.submit {
+  margin: 24rpx 28rpx 0;
+  padding: 0;
+  height: 96rpx;
+  line-height: 96rpx;
+  background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 600;
+  border-radius: 24rpx;
+  border: none;
+  box-shadow: 0 12rpx 40rpx rgba(109, 40, 217, 0.45);
+}
+.progress-box {
+  margin: 20rpx 28rpx 0;
+  padding: 28rpx;
+  background: #13102A;
+  border-radius: 24rpx;
+  border: 1rpx solid rgba(139, 92, 246, 0.12);
+}
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16rpx;
+}
+.result-box {
+  margin: 20rpx 28rpx 0;
+}
+.result {
+  width: 100%;
+  border-radius: 20rpx;
+  display: block;
+}
+.save-btn {
+  margin-top: 20rpx;
+  padding: 0;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 600;
+  border-radius: 20rpx;
+  border: none;
+}
+
+/* ================================================================
+   Index page — specific styles
+   ================================================================ */
+
+.index-page {
+  min-height: 100vh;
+  background: #0C0A18;
+  color: #EDE9FE;
+  padding-bottom: 80rpx;
+}
+
+/* Header */
+.i-header {
+  padding: 64rpx 32rpx 32rpx;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.i-header-left {
+  flex: 1;
+}
+.i-title {
+  display: block;
+  font-size: 52rpx;
+  font-weight: 700;
+  color: #EDE9FE;
+  letter-spacing: -1rpx;
+  line-height: 1.2;
+}
+.i-sub {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #6B5FA0;
+  line-height: 1.4;
+}
+.i-logo {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 20rpx;
+}
+.i-logo-text {
+  font-size: 30rpx;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Primary card */
+.i-card-primary {
+  margin: 0 28rpx 20rpx;
+  padding: 40rpx;
+  background: linear-gradient(145deg, #1E1640 0%, #2A1B5C 100%);
+  border-radius: 32rpx;
+  border: 1rpx solid rgba(139, 92, 246, 0.3);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 16rpx 48rpx rgba(109, 40, 217, 0.2);
+}
+.i-card-primary::after {
+  content: "";
+  position: absolute;
+  top: -60rpx;
+  right: -60rpx;
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+.i-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 20rpx;
+  background: rgba(139, 92, 246, 0.2);
+  border: 1rpx solid rgba(139, 92, 246, 0.4);
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: #C4B5FD;
+  font-weight: 500;
+  margin-bottom: 24rpx;
+}
+.i-card-icon {
+  font-size: 56rpx;
+  margin-bottom: 16rpx;
+  display: block;
+}
+.i-card-title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #EDE9FE;
+  margin-bottom: 12rpx;
+}
+.i-card-desc {
+  display: block;
+  font-size: 26rpx;
+  color: #9585C0;
+  line-height: 1.55;
+}
+.i-card-foot {
+  margin-top: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.i-card-cta {
+  font-size: 26rpx;
+  color: #A78BFA;
+  font-weight: 500;
+}
+.i-card-arrow {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 16rpx;
+  background: rgba(139, 92, 246, 0.2);
+  border: 1rpx solid rgba(139, 92, 246, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: #C4B5FD;
+}
+
+/* Entry row (2 small cards) */
+.i-row {
+  display: flex;
+  gap: 16rpx;
+  margin: 0 28rpx 20rpx;
+}
+.i-card-sm {
+  flex: 1;
+  padding: 28rpx 24rpx;
+  background: #13102A;
+  border-radius: 28rpx;
+  border: 1rpx solid rgba(139, 92, 246, 0.1);
+}
+.i-card-sm-amber {
+  background: #12100A;
+  border-color: rgba(245, 158, 11, 0.12);
+}
+.i-sm-icon {
+  font-size: 44rpx;
+  display: block;
+  margin-bottom: 16rpx;
+}
+.i-sm-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #EDE9FE;
+  margin-bottom: 8rpx;
+}
+.i-sm-desc {
+  display: block;
+  font-size: 22rpx;
+  color: #6B5FA0;
+  line-height: 1.4;
+}
+
+/* Footer: test connection */
+.i-footer {
+  margin: 12rpx 28rpx 0;
+}
+.i-test-btn {
+  background: transparent;
+  border: 1rpx solid rgba(139, 92, 246, 0.18);
+  color: #6B5FA0;
+  font-size: 26rpx;
+  border-radius: 16rpx;
+  padding: 0;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  vertical-align: middle;
+}
+.i-test-hint {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #46426A;
+  word-break: break-all;
+  padding: 0 4rpx;
+  line-height: 1.5;
+}

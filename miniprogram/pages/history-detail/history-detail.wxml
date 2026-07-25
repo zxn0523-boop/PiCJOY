@@ -1,0 +1,39 @@
+<view class="page" wx:if="{{item}}">
+
+  <!-- 元数据卡片 -->
+  <view class="hd-meta">
+    <text class="hd-meta-title">{{item.modeLabel}} · {{item.wanTargetLabel}}</text>
+    <view class="hd-meta-tags">
+      <text class="hd-tag">{{item.wan_size}}</text>
+      <text wx:if="{{item.atmosphere_label}}" class="hd-tag hd-tag-amber">{{item.atmosphere_label}}</text>
+      <text wx:if="{{item.scene_figures}}" class="hd-tag">配景人物</text>
+    </view>
+    <text class="hd-meta-time">{{item.timeText}}</text>
+  </view>
+
+  <!-- 失败提示 -->
+  <view wx:if="{{item.status === 'failed'}}" class="hd-fail">
+    <text class="hd-fail-title">生成失败</text>
+    <text class="hd-fail-msg">{{item.error}}</text>
+  </view>
+
+  <!-- 成图 -->
+  <view wx:if="{{item.image_url}}" class="hd-result-wrap">
+    <image
+      class="hd-result"
+      src="{{item.image_url}}"
+      mode="widthFix"
+      show-menu-by-longpress
+      bindtap="preview"
+    />
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="hd-actions">
+    <button wx:if="{{item.image_url}}" class="hd-save-btn" loading="{{saving}}" bindtap="saveImage">
+      保存到相册
+    </button>
+    <button class="hd-del-btn" bindtap="remove">删除记录</button>
+  </view>
+
+</view>

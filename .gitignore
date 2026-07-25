@@ -1,0 +1,43 @@
+# Secrets and local environment
+apikey.env
+.env
+.env.*
+!.env.example
+!*.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*service-account*.json
+
+# Deployment-specific configuration
+project.config.json
+project.private.config.json
+cloudbaserc.json
+miniprogram/config.js
+
+# Dependencies and generated output
+node_modules/
+cloudfunctions/**/node_modules/
+dist/
+build/
+coverage/
+uploads/
+results/
+
+# Logs, caches, and local tooling
+*.log
+npm-debug.log*
+.cache/
+.cloudbase/
+.codex-upload/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python utilities
+.venv/
+__pycache__/
+*.pyc

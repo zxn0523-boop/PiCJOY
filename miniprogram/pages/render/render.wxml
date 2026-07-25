@@ -1,0 +1,135 @@
+<view class="page">
+
+  <!-- ① 图片输入 -->
+  <view class="section-card">
+    <text class="section-label">图片输入</text>
+
+    <!-- SU 截图 -->
+    <view class="upload-label-row">
+      <text class="field-label">SU 截图</text>
+      <view class="tag-required">必填</view>
+    </view>
+    <view wx:if="{{!suPreview}}" class="upload-zone" bindtap="pickSu">
+      <text class="upload-icon">＋</text>
+      <text class="upload-text">点击选择 SketchUp 截图</text>
+    </view>
+    <view wx:else class="preview-box">
+      <image src="{{suPreview}}" mode="aspectFit" class="preview" />
+      <view class="preview-actions">
+        <button class="btn-sm" size="mini" bindtap="pickSu">更换</button>
+        <button class="btn-sm btn-danger" size="mini" bindtap="clearSu">删除</button>
+      </view>
+    </view>
+
+    <view class="divider" />
+
+    <!-- 氛围参考 -->
+    <view class="upload-label-row">
+      <text class="field-label">氛围参考图</text>
+      <view class="tag-optional">可选</view>
+    </view>
+    <text class="hint-text" style="margin-bottom:14rpx;">优先于下方快捷选项</text>
+    <view wx:if="{{!moodPreview}}" class="upload-zone" bindtap="pickMood">
+      <text class="upload-icon">＋</text>
+      <text class="upload-text">上传光影氛围参考图</text>
+    </view>
+    <view wx:else class="preview-box">
+      <image src="{{moodPreview}}" mode="aspectFit" class="preview" />
+      <view class="preview-actions">
+        <button class="btn-sm" size="mini" bindtap="pickMood">更换</button>
+        <button class="btn-sm btn-danger" size="mini" bindtap="clearMood">删除</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ② 渲染风格 -->
+  <view class="section-card">
+    <text class="section-label">渲染风格</text>
+
+    <text class="field-label" style="margin-bottom: 16rpx;">天气氛围</text>
+    <text wx:if="{{moodPreview}}" class="hint-text">已上传氛围参考图，快捷选项将被忽略</text>
+    <scroll-view scroll-x class="chip-scroll" enable-flex>
+      <view
+        wx:for="{{atmospherePresets}}"
+        wx:key="id"
+        class="chip {{atmosphere === item.id ? 'chip-active' : ''}}"
+        bindtap="onAtmosphereTap"
+        data-id="{{item.id}}"
+      >
+        {{item.label}}
+      </view>
+    </scroll-view>
+
+    <view class="divider" />
+
+    <view class="toggle-row">
+      <view class="toggle-info">
+        <text class="field-label">配景人物</text>
+        <text class="field-desc">在成图中添加尺度准确的配景人物，丰富场景</text>
+      </view>
+      <switch checked="{{sceneFigures}}" bindchange="onSceneFiguresChange" color="#8B5CF6" />
+    </view>
+  </view>
+
+  <!-- ③ 生成参数 -->
+  <view class="section-card">
+    <text class="section-label">生成参数</text>
+
+    <view class="param-row">
+      <text class="field-label">万相模型</text>
+      <picker mode="selector" range="{{wanModels}}" value="{{modelIndex}}" bindchange="onModelChange">
+        <view class="picker-value picker-value-model">
+          <text>{{wanModels[modelIndex]}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="divider" />
+
+    <view class="param-row">
+      <text class="field-label">输出分辨率</text>
+      <picker mode="selector" range="{{sizes}}" value="{{sizeIndex}}" bindchange="onSizeChange">
+        <view class="picker-value">
+          <text>{{sizes[sizeIndex]}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <button class="btn-submit" disabled="{{loading}}" bindtap="submit">
+    {{loading ? '生成中…' : '开始生成'}}
+  </button>
+
+  <!-- 进度 -->
+  <view wx:if="{{loading}}" class="progress-card">
+    <view class="progress-header">
+      <text class="progress-status">{{statusText}}</text>
+      <text class="progress-pct">{{progress}}%</text>
+    </view>
+    <view class="progress-track">
+      <view class="progress-fill" style="width: {{progress}}%;" />
+    </view>
+    <text class="progress-sub">{{etaText}} · {{elapsedText}}</text>
+  </view>
+
+  <!-- 结果 -->
+  <view wx:if="{{resultUrl}}" class="result-card">
+    <view class="result-header">
+      <text class="section-label">生成结果</text>
+    </view>
+    <image
+      src="{{resultUrl}}"
+      mode="widthFix"
+      class="result-img"
+      show-menu-by-longpress
+      bindtap="previewResult"
+    />
+    <button class="btn-save" loading="{{saving}}" disabled="{{saving}}" bindtap="saveResult">
+      保存到相册
+    </button>
+  </view>
+
+</view>

@@ -1,0 +1,101 @@
+@import "../index/index.wxss";
+
+.hd-meta {
+  margin: 20rpx 28rpx 0;
+  padding: 28rpx;
+  background: #13102A;
+  border-radius: 24rpx;
+  border: 1rpx solid rgba(139, 92, 246, 0.1);
+}
+.hd-meta-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #EDE9FE;
+  margin-bottom: 12rpx;
+}
+.hd-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 14rpx;
+}
+.hd-tag {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  background: rgba(139, 92, 246, 0.12);
+  color: #A78BFA;
+  border: 1rpx solid rgba(139, 92, 246, 0.2);
+}
+.hd-tag-amber {
+  background: rgba(245, 158, 11, 0.1);
+  color: #FCD34D;
+  border-color: rgba(245, 158, 11, 0.2);
+}
+.hd-meta-time {
+  font-size: 22rpx;
+  color: #5E5A7A;
+}
+
+.hd-fail {
+  margin: 16rpx 28rpx 0;
+  padding: 24rpx 28rpx;
+  background: rgba(239, 68, 68, 0.06);
+  border: 1rpx solid rgba(239, 68, 68, 0.15);
+  border-radius: 20rpx;
+}
+.hd-fail-title {
+  display: block;
+  color: #FCA5A5;
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 10rpx;
+}
+.hd-fail-msg {
+  display: block;
+  color: #9E9ABF;
+  font-size: 24rpx;
+  word-break: break-all;
+  line-height: 1.6;
+}
+
+.hd-result-wrap {
+  margin: 16rpx 28rpx 0;
+  border-radius: 24rpx;
+  overflow: hidden;
+  border: 1rpx solid rgba(139, 92, 246, 0.12);
+}
+.hd-result {
+  width: 100%;
+  display: block;
+}
+
+.hd-actions {
+  margin: 16rpx 28rpx 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+.hd-save-btn {
+  padding: 0;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 600;
+  border-radius: 20rpx;
+  border: none;
+  box-shadow: 0 8rpx 28rpx rgba(5, 150, 105, 0.3);
+}
+.hd-del-btn {
+  padding: 0;
+  height: 80rpx;
+  line-height: 80rpx;
+  background: transparent;
+  border: 1rpx solid rgba(239, 68, 68, 0.2);
+  color: #FCA5A5;
+  font-size: 28rpx;
+  border-radius: 20rpx;
+}

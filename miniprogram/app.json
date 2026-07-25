@@ -1,0 +1,23 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/render/render",
+    "pages/facade/facade",
+    "pages/history/history",
+    "pages/history-detail/history-detail"
+  ],
+  "window": {
+    "navigationBarTitleText": "建筑渲染",
+    "navigationBarBackgroundColor": "#0C0A18",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0C0A18"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.writePhotosAlbum": {
+      "desc": "用于将生成的建筑效果图保存到手机相册"
+    }
+  }
+}

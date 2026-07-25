@@ -1,0 +1,11 @@
+@import "../index/index.wxss";
+
+/* render page top spacing */
+.page {
+  padding-top: 20rpx;
+}
+
+/* upload-row spacing within section-card */
+.upload-row + .upload-row {
+  margin-top: 0;
+}

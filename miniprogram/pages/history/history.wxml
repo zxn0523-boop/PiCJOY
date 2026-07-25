@@ -1,0 +1,42 @@
+<view class="page">
+
+  <view class="h-header">
+    <text class="h-title">生成历史</text>
+    <button wx:if="{{items.length}}" class="h-clear-btn" size="mini" bindtap="clearAll">清空全部</button>
+  </view>
+
+  <view wx:if="{{!items.length}}" class="h-empty">
+    <text class="h-empty-text">暂无历史记录</text>
+    <text class="h-empty-hint">完成一次渲染后会自动保存在此</text>
+  </view>
+
+  <view class="h-list">
+    <view
+      wx:for="{{items}}"
+      wx:key="id"
+      class="h-item"
+      bindtap="openDetail"
+      data-id="{{item.id}}"
+    >
+      <image
+        wx:if="{{item.image_url}}"
+        class="h-thumb"
+        src="{{item.image_url}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="h-thumb h-thumb-fail">失败</view>
+
+      <view class="h-info">
+        <text class="h-info-title">{{item.modeLabel}} · {{item.wanTargetLabel}}</text>
+        <view class="h-info-tags">
+          <text class="h-tag">{{item.wan_size}}</text>
+          <text wx:if="{{item.atmosphere_label}}" class="h-tag h-tag-amber">{{item.atmosphere_label}}</text>
+          <text wx:if="{{item.scene_figures}}" class="h-tag">配景人物</text>
+        </view>
+        <text class="h-info-time">{{item.timeText}}</text>
+        <text wx:if="{{item.status === 'failed'}}" class="h-info-error">{{item.error}}</text>
+      </view>
+    </view>
+  </view>
+
+</view>

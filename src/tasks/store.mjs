@@ -1,0 +1,86 @@
+import { useCloudDb, dbCreateTask, dbGetTask, dbUpdateTask } from "./cloud-db.mjs";
+
+const memory = new Map();
+let idCounter = 0;
+
+export async function createTask(input) {
+  const id = `task_${Date.now()}_${++idCounter}`;
+  const task = {
+    id,
+    status: "pending",
+    phase: null,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    ...input,
+  };
+
+  memory.set(id, task);
+
+  if (useCloudDb()) {
+    dbCreateTask(task).catch((err) => {
+      console.error("dbCreateTask failed (memory fallback ok):", err.message);
+    });
+  }
+
+  return task;
+}
+
+export async function getTask(id) {
+  if (memory.has(id)) {
+    return memory.get(id);
+  }
+  if (useCloudDb()) {
+    const fromDb = await dbGetTask(id);
+    if (fromDb) memory.set(id, fromDb);
+    return fromDb;
+  }
+  return null;
+}
+
+export async function updateTask(id, patch) {
+  const task = memory.get(id);
+  if (task) {
+    Object.assign(task, patch, { updatedAt: Date.now() });
+  }
+
+  if (useCloudDb()) {
+    dbUpdateTask(id, { ...patch, updatedAt: Date.now() }).catch((err) => {
+      console.error("dbUpdateTask failed:", err.message);
+    });
+  }
+
+  return task || null;
+}
+
+function slimResult(result) {
+  if (!result) return null;
+  const out = { mode: result.mode, generation: null };
+  if (result.generation) {
+    const g = { ...result.generation };
+    delete g.data_url;
+    delete g.prompt_used;
+    if (!g.image_url && g.remote_url) {
+      g.image_url = g.remote_url;
+    }
+    out.generation = g;
+  }
+  return out;
+}
+
+export function taskPublicView(task) {
+  if (!task) return null;
+  return {
+    id: task.id,
+    mode: task.mode,
+    status: task.status,
+    phase: task.phase,
+    wan_target: task.wan_target,
+    wan_size: task.wan_size,
+    atmosphere_preset: task.atmosphere_preset || "auto",
+    scene_figures: Boolean(task.scene_figures),
+    created_at: task.createdAt,
+    updated_at: task.updatedAt,
+    error: task.error || null,
+    result: task.status === "done" ? slimResult(task.result) : null,
+  };
+}

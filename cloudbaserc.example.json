@@ -1,0 +1,8 @@
+{
+  "envId": "replace-with-your-cloudbase-hosting-environment-id",
+  "cloudrun": {
+    "name": "renderer-api",
+    "path": "/",
+    "dockerfile": "Dockerfile"
+  }
+}

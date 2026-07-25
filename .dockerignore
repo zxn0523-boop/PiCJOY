@@ -1,0 +1,29 @@
+# Dependencies and VCS
+node_modules/
+.git/
+
+# Secrets and deployment-specific configuration
+apikey.env
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+project.config.json
+project.private.config.json
+cloudbaserc.json
+miniprogram/config.js
+
+# Files not required by the backend image
+miniprogram/
+cloudfunctions/
+
+# Local and generated files
+*.log
+dist/
+build/
+coverage/
+.venv/
+__pycache__/
+*.pyc

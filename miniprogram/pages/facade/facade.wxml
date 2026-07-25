@@ -1,0 +1,105 @@
+<view class="page">
+
+  <!-- ① 图片输入 -->
+  <view class="section-card">
+    <text class="section-label">图片输入</text>
+
+    <!-- SU 体块截图 -->
+    <view class="upload-label-row">
+      <text class="field-label">SU 体块截图</text>
+      <view class="tag-required">必填</view>
+    </view>
+    <view wx:if="{{!suPreview}}" class="upload-zone" bindtap="pickSu">
+      <text class="upload-icon">＋</text>
+      <text class="upload-text">点击选择 SketchUp 体块截图</text>
+    </view>
+    <view wx:else class="preview-box">
+      <image src="{{suPreview}}" mode="aspectFit" class="preview" />
+      <view class="preview-actions">
+        <button class="btn-sm" size="mini" bindtap="pickSu">更换</button>
+        <button class="btn-sm btn-danger" size="mini" bindtap="clearSu">删除</button>
+      </view>
+    </view>
+
+    <view class="divider" />
+
+    <!-- 立面参考图 -->
+    <view class="upload-label-row">
+      <text class="field-label">立面参考图</text>
+      <view class="tag-required">必填</view>
+    </view>
+    <view wx:if="{{!facadePreview}}" class="upload-zone" bindtap="pickFacade">
+      <text class="upload-icon">＋</text>
+      <text class="upload-text">上传目标立面风格参考图</text>
+    </view>
+    <view wx:else class="preview-box">
+      <image src="{{facadePreview}}" mode="aspectFit" class="preview" />
+      <view class="preview-actions">
+        <button class="btn-sm" size="mini" bindtap="pickFacade">更换</button>
+        <button class="btn-sm btn-danger" size="mini" bindtap="clearFacade">删除</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ② 生成参数 -->
+  <view class="section-card">
+    <text class="section-label">生成参数</text>
+
+    <view class="param-row">
+      <text class="field-label">万相模型</text>
+      <picker mode="selector" range="{{wanModels}}" value="{{modelIndex}}" bindchange="onModelChange">
+        <view class="picker-value picker-value-model">
+          <text>{{wanModels[modelIndex]}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="divider" />
+
+    <view class="param-row">
+      <text class="field-label">输出分辨率</text>
+      <picker mode="selector" range="{{sizes}}" value="{{sizeIndex}}" bindchange="onSizeChange">
+        <view class="picker-value">
+          <text>{{sizes[sizeIndex]}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <button class="btn-submit" disabled="{{loading}}" bindtap="submit">
+    {{loading ? '生成中…' : '开始立面迁移'}}
+  </button>
+
+  <!-- 进度 -->
+  <view wx:if="{{loading}}" class="progress-card">
+    <view class="progress-header">
+      <text class="progress-status">{{statusText}}</text>
+      <text class="progress-pct">{{progress}}%</text>
+    </view>
+    <view class="progress-track">
+      <view class="progress-fill" style="width: {{progress}}%;" />
+    </view>
+    <text class="progress-sub">{{etaText}} · {{elapsedText}}</text>
+  </view>
+
+  <!-- 结果 -->
+  <view wx:if="{{resultUrl}}" class="result-card">
+    <view class="result-header">
+      <text class="section-label">迁移结果</text>
+    </view>
+    <image
+      src="{{resultUrl}}"
+      mode="widthFix"
+      class="result-img"
+      show-menu-by-longpress
+      bindtap="previewResult"
+    />
+    <button class="btn-save" loading="{{saving}}" disabled="{{saving}}" bindtap="saveResult">
+      保存到相册
+    </button>
+  </view>
+
+</view>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>建筑 AI 渲染工作台</title>
+    <link rel="stylesheet" href="/static/common.css" />
+    <style>
+      .modes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+      .mode-card {
+        display: block;
+        padding: 1.35rem 1.4rem;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 0.15s, transform 0.15s;
+      }
+      .mode-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+      .mode-card h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.1rem;
+        color: var(--text);
+      }
+      .mode-card p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .mode-card.facade:hover {
+        border-color: var(--accent2);
+      }
+      .tag {
+        display: inline-block;
+        margin-top: 0.75rem;
+        font-size: 0.75rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        background: rgba(61, 158, 255, 0.15);
+        color: var(--accent);
+      }
+      .mode-card.facade .tag {
+        background: rgba(110, 231, 183, 0.12);
+        color: var(--accent2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>建筑 AI 渲染工作台</h1>
+      <p class="sub">选择工作板块：基于 SketchUp 截图与万相 2.7 生成建筑写实效果图。</p>
+      <div class="modes">
+        <a class="mode-card" href="/model-render">
+          <h2>模型渲染</h2>
+          <p>
+            上传 SU 视口截图，可选光影氛围参考图。分析建筑类型、材质与环境，生成写实效果图。
+          </p>
+          <span class="tag">SU 截图 + 可选氛围参考</span>
+        </a>
+        <a class="mode-card facade" href="/facade-transfer">
+          <h2>立面迁移</h2>
+          <p>
+            上传 SU 体块素模截图与立面参考图。提取参考立面风格、材质与细部，套用到 SU 体块并出图。
+          </p>
+          <span class="tag">SU 体块 + 立面参考（必填）</span>
+        </a>
+      </div>
+    </div>
+  </body>
+</html>

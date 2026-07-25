@@ -1,0 +1,43 @@
+<view class="index-page">
+
+  <!-- Header -->
+  <view class="i-header">
+    <view class="i-header-left">
+      <text class="i-title">建筑 AI 渲染</text>
+      <text class="i-sub">SU 截图 → 万相写实效果图</text>
+    </view>
+    <view class="i-logo">
+      <text class="i-logo-text">✦</text>
+    </view>
+  </view>
+
+  <!-- Primary card: 模型渲染 -->
+  <view class="i-card-primary" bindtap="goRender">
+
+    <text class="i-card-title">模型渲染</text>
+    <text class="i-card-desc">上传 SketchUp 截图，一键生成写实建筑效果图，支持氛围快选与配景人物</text>
+    <view class="i-card-foot">
+      <text class="i-card-cta">开始渲染</text>
+      <view class="i-card-arrow">→</view>
+    </view>
+  </view>
+
+  <!-- Secondary row -->
+  <view class="i-row">
+    <view class="i-card-sm" bindtap="goFacade">
+      <text class="i-sm-title">立面迁移</text>
+      <text class="i-sm-desc">套入参考立面风格</text>
+    </view>
+    <view class="i-card-sm i-card-sm-amber" bindtap="goHistory">
+      <text class="i-sm-title">生成历史</text>
+      <text class="i-sm-desc">查看过往成图记录</text>
+    </view>
+  </view>
+
+  <!-- Test connection -->
+  <view class="i-footer">
+    <button class="i-test-btn" bindtap="testApi" loading="{{testing}}">测试后端连接</button>
+    <text class="i-test-hint">{{testResult}}</text>
+  </view>
+
+</view>
