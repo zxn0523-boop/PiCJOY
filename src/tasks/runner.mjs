@@ -7,6 +7,7 @@ import {
 import { normalizeAtmosphere } from "../config/atmosphere.mjs";
 import { normalizeSceneFigures } from "../config/scene-figures.mjs";
 import {
+  resolveRefinementFiles,
   resolveTaskFilesFromIds,
   resolveTaskFilesFromUrls,
 } from "../adapters/cloud-files.mjs";
@@ -14,6 +15,7 @@ import { formatApiError } from "../lib/errors.mjs";
 import { attachCloudGenerationUrls } from "../services/cloud-result.mjs";
 import { runFacadeTransfer } from "../services/facade-transfer.mjs";
 import { runModelRender } from "../services/model-render.mjs";
+import { runRefinement } from "../services/refinement.mjs";
 import { createTask, getTask, updateTask } from "./store.mjs";
 
 const running = new Set();
@@ -33,6 +35,14 @@ export async function enqueueTask({
   openid,
   atmospherePreset,
   sceneFigures,
+  taskType = "initial",
+  parentTaskId = null,
+  rootTaskId = null,
+  revisionNo = 0,
+  refinementFeedback = null,
+  refinementCategory = null,
+  refinementSources = null,
+  previousPrompt = null,
 }) {
   const task = await createTask({
     mode,
@@ -40,6 +50,14 @@ export async function enqueueTask({
     wan_size: wanSize,
     atmosphere_preset: normalizeAtmosphere(atmospherePreset),
     scene_figures: normalizeSceneFigures(sceneFigures),
+    task_type: taskType,
+    parent_task_id: parentTaskId,
+    root_task_id: rootTaskId,
+    revision_no: revisionNo,
+    refinement_feedback: refinementFeedback,
+    refinement_category: refinementCategory,
+    refinement_sources: refinementSources,
+    previous_prompt: previousPrompt,
     file_ids: fileIds || null,
     file_urls: fileUrls || null,
     files: files || null,
@@ -90,12 +108,26 @@ async function runTask(taskId) {
   };
 
   try {
-    await updateTask(taskId, { status: "analyzing", phase: "analyzing" });
+    const initialPhase = task.task_type === "refinement" ? "preparing" : "analyzing";
+    await updateTask(taskId, { status: initialPhase, phase: initialPhase });
     const keys = getApiKeysOrThrow();
-    const files = await resolveTaskFiles(task);
 
     let result;
-    if (mode === "facade-transfer") {
+    if (task.task_type === "refinement") {
+      const files = await resolveRefinementFiles(task.refinement_sources);
+      result = await runRefinement({
+        ...keys,
+        previousFile: files.previous,
+        originalFile: files.original,
+        wanTarget: wan_target,
+        wanSize: wan_size,
+        feedback: task.refinement_feedback,
+        category: task.refinement_category,
+        previousPrompt: task.previous_prompt,
+        onPhase,
+      });
+    } else if (mode === "facade-transfer") {
+      const files = await resolveTaskFiles(task);
       const suFile = fileFromUpload(files.file);
       const facadeFile = fileFromUpload(files.facade_reference);
       if (!suFile || !facadeFile) {
@@ -110,6 +142,7 @@ async function runTask(taskId) {
         onPhase,
       });
     } else {
+      const files = await resolveTaskFiles(task);
       const suFile = fileFromUpload(files.file);
       if (!suFile) {
         throw new Error("模型渲染任务缺少 SU 截图");

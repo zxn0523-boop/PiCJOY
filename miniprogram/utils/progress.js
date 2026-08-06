@@ -2,6 +2,7 @@ const PHASE_LABELS = {
   upload: "上传图片…",
   create: "创建任务…",
   pending: "排队中…",
+  preparing: "读取上一版成图…",
   analyzing: "AI 分析截图…",
   generating: "万相生图中…",
 };
@@ -10,6 +11,7 @@ const PHASE_FLOOR = {
   upload: 8,
   create: 14,
   pending: 18,
+  preparing: 24,
   analyzing: 32,
   generating: 55,
 };

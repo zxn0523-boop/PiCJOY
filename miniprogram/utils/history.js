@@ -40,6 +40,11 @@ function buildRecord({
   image_url,
   cloud_file_id,
   created_at,
+  task_type,
+  parent_task_id,
+  revision_no,
+  refinement_feedback,
+  refinement_category,
 }) {
   const preset = atmosphere_preset || "auto";
   const label =
@@ -59,6 +64,11 @@ function buildRecord({
     error: error || null,
     image_url: image_url || null,
     cloud_file_id: cloud_file_id || null,
+    task_type: task_type || "initial",
+    parent_task_id: parent_task_id || null,
+    revision_no: Number(revision_no) || 0,
+    refinement_feedback: refinement_feedback || null,
+    refinement_category: refinement_category || null,
     created_at: created_at || Date.now(),
     timeText: formatTime(created_at || Date.now()),
   };
@@ -100,6 +110,11 @@ function addFromTask(task, imageUrl) {
       error: task.error,
       image_url: url,
       cloud_file_id: g?.cloud_file_id || null,
+      task_type: task.task_type || "initial",
+      parent_task_id: task.parent_task_id || null,
+      revision_no: task.revision_no || 0,
+      refinement_feedback: task.refinement_feedback || null,
+      refinement_category: task.refinement_category || null,
       created_at: task.created_at || task.updated_at || Date.now(),
     })
   );

@@ -3,6 +3,10 @@ import express from "express";
 import { isCloudEnv, openIdFromRequest, useManualTcbKeys } from "../lib/cloudbase.mjs";
 import { formatApiError } from "../lib/errors.mjs";
 import { validateApiKeys } from "../middleware/keys.mjs";
+import {
+  normalizeRefinementCategory,
+  normalizeRefinementFeedback,
+} from "../services/prompts/refinement.mjs";
 import { enqueueTask, parseTaskBody } from "../tasks/runner.mjs";
 import { getTask, taskPublicView } from "../tasks/store.mjs";
 
@@ -61,7 +65,7 @@ export function registerCloudRoutes(app) {
             facade: req.body?.facade_file_url?.trim() || null,
           }
         : null,
-      fileIds: !suUrl
+      fileIds: suId
         ? {
             su: suId,
             mood: req.body?.mood_file_id?.trim() || null,
@@ -76,6 +80,88 @@ export function registerCloudRoutes(app) {
       task_id: task.id,
       status: task.status,
       mode: task.mode,
+      poll_path: `/api/cloud/tasks/${task.id}`,
+    });
+  });
+
+  app.post("/api/cloud/tasks/:id/refine", async (req, res) => {
+    const keys = validateApiKeys(res);
+    if (!keys) return;
+
+    const parent = await getTask(req.params.id);
+    if (!parent) {
+      return res.status(404).json({ detail: "上一版任务不存在" });
+    }
+
+    const openid = openIdFromRequest(req);
+    const allowPublic = process.env.ALLOW_PUBLIC_CLOUD_API === "1";
+    if (isCloudEnv() && !openid && !allowPublic) {
+      return res.status(401).json({ detail: "需通过 callContainer 发起优化重绘" });
+    }
+    if (
+      isCloudEnv() &&
+      parent.openid &&
+      openid &&
+      parent.openid !== openid &&
+      !allowPublic
+    ) {
+      return res.status(403).json({ detail: "无权修改该任务" });
+    }
+
+    const generation = parent.result?.generation;
+    if (parent.status !== "done" || !generation?.ok) {
+      return res.status(409).json({ detail: "只有成功完成的成图可以继续优化" });
+    }
+
+    const feedback = normalizeRefinementFeedback(req.body?.feedback);
+    if (feedback.length < 2) {
+      return res.status(400).json({ detail: "请具体描述需要改进的内容" });
+    }
+    if (feedback.length > 500) {
+      return res.status(400).json({ detail: "修改要求不能超过 500 个字符" });
+    }
+    const category = normalizeRefinementCategory(req.body?.category);
+
+    const rootId = parent.root_task_id || parent.id;
+    const root = rootId === parent.id ? parent : await getTask(rootId);
+    const original = root || parent;
+    const previousUrl = generation.image_url || generation.remote_url || null;
+    const previousFileId = generation.cloud_file_id || null;
+    if (!previousUrl && !previousFileId) {
+      return res.status(409).json({ detail: "上一版成图已不可读取，请重新生成" });
+    }
+
+    const task = await enqueueTask({
+      mode: parent.mode,
+      wanTarget: parent.wan_target,
+      wanSize: parent.wan_size,
+      atmospherePreset: parent.atmosphere_preset,
+      sceneFigures: parent.scene_figures,
+      openid: parent.openid || openid || (allowPublic ? "public" : "local"),
+      taskType: "refinement",
+      parentTaskId: parent.id,
+      rootTaskId: rootId,
+      revisionNo: (Number(parent.revision_no) || 0) + 1,
+      refinementFeedback: feedback,
+      refinementCategory: category,
+      refinementSources: {
+        previous_url: previousUrl,
+        previous_file_id: previousFileId,
+        original_url: original.file_urls?.su || null,
+        original_file_id: original.file_ids?.su || null,
+      },
+      previousPrompt:
+        generation.prompt_used || parent.previous_prompt || null,
+    });
+
+    console.log(
+      `[cloud] refinement created ${task.id} parent=${parent.id} revision=${task.revision_no}`
+    );
+    return res.status(202).json({
+      task_id: task.id,
+      status: task.status,
+      mode: task.mode,
+      revision_no: task.revision_no,
       poll_path: `/api/cloud/tasks/${task.id}`,
     });
   });

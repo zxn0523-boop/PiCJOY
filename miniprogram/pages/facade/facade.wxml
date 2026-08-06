@@ -89,6 +89,7 @@
   <view wx:if="{{resultUrl}}" class="result-card">
     <view class="result-header">
       <text class="section-label">迁移结果</text>
+      <text class="result-version">第 {{revisionNo + 1}} 版</text>
     </view>
     <image
       src="{{resultUrl}}"
@@ -97,9 +98,41 @@
       show-menu-by-longpress
       bindtap="previewResult"
     />
-    <button class="btn-save" loading="{{saving}}" disabled="{{saving}}" bindtap="saveResult">
-      保存到相册
-    </button>
+    <view class="result-action-row">
+      <button class="btn-result btn-save" loading="{{saving}}" disabled="{{saving || loading}}" bindtap="saveResult">
+        保存到相册
+      </button>
+      <button class="btn-result btn-refine" disabled="{{loading}}" bindtap="toggleRefinement">
+        {{refinementOpen ? '收起修改' : '优化这张图'}}
+      </button>
+    </view>
+
+    <view wx:if="{{refinementOpen}}" class="refinement-panel">
+      <text class="refinement-title">希望改进哪部分？</text>
+      <text class="refinement-hint">只描述需要改变的内容，其他部分将尽量保持不变</text>
+      <view class="refinement-chips">
+        <view
+          wx:for="{{refinementCategories}}"
+          wx:key="id"
+          class="refinement-chip {{refinementCategory === item.id ? 'refinement-chip-active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onRefinementCategoryTap"
+        >{{item.label}}</view>
+      </view>
+      <textarea
+        class="refinement-input"
+        maxlength="500"
+        auto-height
+        value="{{refinementFeedback}}"
+        bindinput="onRefinementInput"
+        placeholder="例如：保持体量和视角不变，将幕墙分格调细，首层改为深灰色石材"
+        placeholder-class="refinement-placeholder"
+      />
+      <view class="refinement-count">{{refinementFeedback.length}} / 500</view>
+      <button class="btn-refinement-submit" disabled="{{loading}}" bindtap="refineResult">
+        {{loading ? '优化中…' : '生成优化版本'}}
+      </button>
+    </view>
   </view>
 
 </view>

@@ -61,3 +61,45 @@ export async function resolveTaskFilesFromIds(ids) {
   }
   return files;
 }
+
+async function firstAvailableImage({ url, fileID, label, required }) {
+  const errors = [];
+  if (url) {
+    try {
+      return await urlToUpload(url, label);
+    } catch (err) {
+      errors.push(err?.message || String(err));
+    }
+  }
+  if (fileID) {
+    try {
+      return await cloudFileToUpload(fileID, label);
+    } catch (err) {
+      errors.push(err?.message || String(err));
+    }
+  }
+  if (required) {
+    const detail = errors.length ? `：${errors.join("；")}` : "";
+    throw new Error(`无法读取${label}${detail}`);
+  }
+  if (errors.length) {
+    console.warn(`跳过可选的${label}: ${errors.join("；")}`);
+  }
+  return null;
+}
+
+export async function resolveRefinementFiles(sources) {
+  const previous = await firstAvailableImage({
+    url: sources?.previous_url,
+    fileID: sources?.previous_file_id,
+    label: "上一版成图",
+    required: true,
+  });
+  const original = await firstAvailableImage({
+    url: sources?.original_url,
+    fileID: sources?.original_file_id,
+    label: "原始 SU 截图",
+    required: false,
+  });
+  return { previous, original };
+}

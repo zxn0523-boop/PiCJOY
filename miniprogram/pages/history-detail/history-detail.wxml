@@ -5,10 +5,16 @@
     <text class="hd-meta-title">{{item.modeLabel}} · {{item.wanTargetLabel}}</text>
     <view class="hd-meta-tags">
       <text class="hd-tag">{{item.wan_size}}</text>
+      <text wx:if="{{item.revision_no > 0}}" class="hd-tag">优化第 {{item.revision_no}} 次</text>
       <text wx:if="{{item.atmosphere_label}}" class="hd-tag hd-tag-amber">{{item.atmosphere_label}}</text>
       <text wx:if="{{item.scene_figures}}" class="hd-tag">配景人物</text>
     </view>
     <text class="hd-meta-time">{{item.timeText}}</text>
+  </view>
+
+  <view wx:if="{{item.refinement_feedback}}" class="hd-feedback">
+    <text class="hd-feedback-title">本次修改要求</text>
+    <text class="hd-feedback-text">{{item.refinement_feedback}}</text>
   </view>
 
   <!-- 失败提示 -->

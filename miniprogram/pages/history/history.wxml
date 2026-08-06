@@ -30,6 +30,7 @@
         <text class="h-info-title">{{item.modeLabel}} · {{item.wanTargetLabel}}</text>
         <view class="h-info-tags">
           <text class="h-tag">{{item.wan_size}}</text>
+          <text wx:if="{{item.revision_no > 0}}" class="h-tag">优化第 {{item.revision_no}} 次</text>
           <text wx:if="{{item.atmosphere_label}}" class="h-tag h-tag-amber">{{item.atmosphere_label}}</text>
           <text wx:if="{{item.scene_figures}}" class="h-tag">配景人物</text>
         </view>

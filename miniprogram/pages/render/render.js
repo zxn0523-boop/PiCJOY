@@ -10,6 +10,10 @@ const { WAN_MODELS, defaultModelIndex } = require("../../utils/wan-options");
 const { addFromTask, addFailed } = require("../../utils/history");
 const { createTaskProgress } = require("../../utils/progress");
 const {
+  REFINEMENT_CATEGORIES,
+  refineCurrentResult,
+} = require("../../utils/refinement");
+const {
   ATMOSPHERE_PRESETS,
   defaultAtmosphere,
 } = require("../../utils/atmosphere-presets");
@@ -37,6 +41,11 @@ Page({
     resultUrl: "",
     resultCloudFileId: "",
     resultTaskId: "",
+    revisionNo: 0,
+    refinementOpen: false,
+    refinementCategories: REFINEMENT_CATEGORIES,
+    refinementCategory: "",
+    refinementFeedback: "",
   },
 
   onUnload() {
@@ -99,7 +108,14 @@ Page({
       return;
     }
 
-    this.setData({ loading: true, resultUrl: "" });
+    this.setData({
+      loading: true,
+      resultUrl: "",
+      revisionNo: 0,
+      refinementOpen: false,
+      refinementCategory: "",
+      refinementFeedback: "",
+    });
     this._progress = createTaskProgress(this);
     this._progress.start();
 
@@ -113,9 +129,11 @@ Page({
       if (!su.tempUrl) throw new Error("获取 SU 图临时链接失败");
 
       let moodUrl;
+      let moodFileId;
       if (this.data.moodPath) {
         const mood = await uploadCloud(this.data.moodPath, "uploads/mood");
         moodUrl = mood.tempUrl;
+        moodFileId = mood.fileID;
       }
 
       this._progress.setPhase("create");
@@ -126,7 +144,9 @@ Page({
         atmosphere: this.data.atmosphere,
         scene_figures: this.data.sceneFigures,
         su_file_url: su.tempUrl,
+        su_file_id: su.fileID,
         mood_file_url: moodUrl,
+        mood_file_id: moodFileId,
       });
       taskId = task_id;
 
@@ -176,6 +196,25 @@ Page({
   previewResult() {
     if (!this.data.resultUrl) return;
     wx.previewImage({ urls: [this.data.resultUrl] });
+  },
+
+  toggleRefinement() {
+    this.setData({ refinementOpen: !this.data.refinementOpen });
+  },
+
+  onRefinementCategoryTap(e) {
+    const id = e.currentTarget.dataset.id;
+    this.setData({
+      refinementCategory: this.data.refinementCategory === id ? "" : id,
+    });
+  },
+
+  onRefinementInput(e) {
+    this.setData({ refinementFeedback: e.detail.value });
+  },
+
+  refineResult() {
+    return refineCurrentResult(this, { mode: "model-render" });
   },
 
   async saveResult() {

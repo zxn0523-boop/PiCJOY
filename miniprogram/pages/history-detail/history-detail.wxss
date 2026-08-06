@@ -38,6 +38,27 @@
   color: #5E5A7A;
 }
 
+.hd-feedback {
+  margin: 16rpx 28rpx 0;
+  padding: 24rpx 28rpx;
+  background: rgba(139, 92, 246, 0.07);
+  border: 1rpx solid rgba(139, 92, 246, 0.16);
+  border-radius: 20rpx;
+}
+.hd-feedback-title {
+  display: block;
+  color: #A78BFA;
+  font-size: 24rpx;
+  font-weight: 600;
+  margin-bottom: 10rpx;
+}
+.hd-feedback-text {
+  display: block;
+  color: #C4B5FD;
+  font-size: 25rpx;
+  line-height: 1.6;
+}
+
 .hd-fail {
   margin: 16rpx 28rpx 0;
   padding: 24rpx 28rpx;

@@ -3,6 +3,10 @@ const { saveImageToAlbum } = require("../../utils/save-image");
 const { WAN_MODELS, defaultModelIndex } = require("../../utils/wan-options");
 const { addFromTask, addFailed } = require("../../utils/history");
 const { createTaskProgress } = require("../../utils/progress");
+const {
+  REFINEMENT_CATEGORIES,
+  refineCurrentResult,
+} = require("../../utils/refinement");
 
 Page({
   data: {
@@ -24,6 +28,11 @@ Page({
     resultUrl: "",
     resultCloudFileId: "",
     resultTaskId: "",
+    revisionNo: 0,
+    refinementOpen: false,
+    refinementCategories: REFINEMENT_CATEGORIES,
+    refinementCategory: "",
+    refinementFeedback: "",
   },
 
   onUnload() {
@@ -74,7 +83,14 @@ Page({
       return;
     }
 
-    this.setData({ loading: true, resultUrl: "" });
+    this.setData({
+      loading: true,
+      resultUrl: "",
+      revisionNo: 0,
+      refinementOpen: false,
+      refinementCategory: "",
+      refinementFeedback: "",
+    });
     this._progress = createTaskProgress(this);
     this._progress.start();
 
@@ -96,7 +112,9 @@ Page({
         wan_target,
         wan_size,
         su_file_url: su.tempUrl,
+        su_file_id: su.fileID,
         facade_file_url: facade.tempUrl,
+        facade_file_id: facade.fileID,
       });
       taskId = task_id;
 
@@ -144,6 +162,25 @@ Page({
   previewResult() {
     if (!this.data.resultUrl) return;
     wx.previewImage({ urls: [this.data.resultUrl] });
+  },
+
+  toggleRefinement() {
+    this.setData({ refinementOpen: !this.data.refinementOpen });
+  },
+
+  onRefinementCategoryTap(e) {
+    const id = e.currentTarget.dataset.id;
+    this.setData({
+      refinementCategory: this.data.refinementCategory === id ? "" : id,
+    });
+  },
+
+  onRefinementInput(e) {
+    this.setData({ refinementFeedback: e.detail.value });
+  },
+
+  refineResult() {
+    return refineCurrentResult(this, { mode: "facade-transfer" });
   },
 
   async saveResult() {

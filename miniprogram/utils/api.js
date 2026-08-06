@@ -204,6 +204,14 @@ function createCloudTask(payload) {
   });
 }
 
+function createRefinementTask(taskId, payload) {
+  return callApi(`/api/cloud/tasks/${taskId}/refine`, {
+    method: "POST",
+    data: payload,
+    timeout: 60000,
+  });
+}
+
 function testCloudConnection() {
   const mode = usePublicApi() ? "public" : "callContainer";
   console.log(`[cloud] test via ${mode}`);
@@ -218,6 +226,7 @@ module.exports = {
   uploadCloud,
   pollTask,
   createCloudTask,
+  createRefinementTask,
   testCloudConnection,
   resolveImageUrl,
   resolveImageAsset,
