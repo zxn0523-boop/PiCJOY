@@ -69,6 +69,27 @@ test("rejects a caller environment outside the optional allowlist", () => {
   assert.equal(result.code, "WECHAT_ENV_MISMATCH");
 });
 
+test("accepts a verified identity when CloudBase omits X-WX-SOURCE", () => {
+  process.env.TCB_ENV = "server-storage-env";
+  process.env.WECHAT_APPIDS = "wx-test-allowed-app";
+  const result = resolveWechatIdentity({
+    headers: validWechatHeaders({ "x-wx-source": "" }),
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.auth.source, "cloudbase");
+});
+
+test("rejects an unsupported source when CloudBase provides one", () => {
+  process.env.TCB_ENV = "server-storage-env";
+  process.env.WECHAT_APPIDS = "wx-test-allowed-app";
+  const result = resolveWechatIdentity({
+    headers: validWechatHeaders({ "x-wx-source": "public_web" }),
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 401);
+  assert.equal(result.code, "WECHAT_SOURCE_UNSUPPORTED");
+});
+
 test("rejects a spoofable devtools source without OpenID", () => {
   process.env.TCB_ENV = "prod-test-env";
   process.env.WECHAT_APPIDS = "wx-test-allowed-app";

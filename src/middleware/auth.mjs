@@ -101,15 +101,18 @@ export function resolveWechatIdentity(req) {
 
   const configuredSources = csvEnv("WECHAT_ALLOWED_SOURCES");
   const allowedSources = configuredSources.length
-    ? new Set(configuredSources)
+    ? new Set(configuredSources.map((value) => value.toLowerCase()))
     : DEFAULT_WECHAT_SOURCES;
-  const source = header(req, "x-wx-source");
-  if (!allowedSources.has(source)) {
+  const source = header(req, "x-wx-source").toLowerCase();
+  // Some CloudBase callContainer paths inject OpenID and AppID but omit
+  // X-WX-SOURCE. Treat it as auxiliary routing metadata: validate it when
+  // present, but do not reject an otherwise verified Mini Program identity.
+  if (source && !allowedSources.has(source)) {
     return {
       ok: false,
       status: 401,
-      code: "WECHAT_SOURCE_REQUIRED",
-      detail: "仅允许通过 wx.cloud.callContainer 调用",
+      code: "WECHAT_SOURCE_UNSUPPORTED",
+      detail: "微信调用来源不受支持",
     };
   }
 
@@ -119,7 +122,7 @@ export function resolveWechatIdentity(req) {
       kind: "wechat",
       subject: identity.openid,
       appid: identity.appid,
-      source,
+      source: source || "cloudbase",
     },
   };
 }
