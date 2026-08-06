@@ -42,12 +42,31 @@ function validWechatHeaders(overrides = {}) {
   };
 }
 
-test("accepts a matching callContainer identity", () => {
-  process.env.TCB_ENV = "prod-test-env";
+test("accepts a callContainer identity without conflating TCB_ENV", () => {
+  process.env.TCB_ENV = "server-storage-env";
   process.env.WECHAT_APPIDS = "wx-test-allowed-app";
+  delete process.env.WECHAT_ENV_IDS;
   const result = resolveWechatIdentity({ headers: validWechatHeaders() });
   assert.equal(result.ok, true);
   assert.equal(result.auth.subject, "openid_user_123456");
+});
+
+test("accepts a caller environment from the optional allowlist", () => {
+  process.env.TCB_ENV = "server-storage-env";
+  process.env.WECHAT_APPIDS = "wx-test-allowed-app";
+  process.env.WECHAT_ENV_IDS = "another-env, prod-test-env";
+  const result = resolveWechatIdentity({ headers: validWechatHeaders() });
+  assert.equal(result.ok, true);
+});
+
+test("rejects a caller environment outside the optional allowlist", () => {
+  process.env.TCB_ENV = "server-storage-env";
+  process.env.WECHAT_APPIDS = "wx-test-allowed-app";
+  process.env.WECHAT_ENV_IDS = "allowed-caller-env";
+  const result = resolveWechatIdentity({ headers: validWechatHeaders() });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 401);
+  assert.equal(result.code, "WECHAT_ENV_MISMATCH");
 });
 
 test("rejects a spoofable devtools source without OpenID", () => {
