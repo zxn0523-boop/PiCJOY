@@ -11,6 +11,7 @@ import { ATMOSPHERE_LIST } from "../config/atmosphere.mjs";
 import { normalizeAtmosphere } from "../config/atmosphere.mjs";
 import { normalizeSceneFigures } from "../config/scene-figures.mjs";
 import { formatApiError } from "../lib/errors.mjs";
+import { requirePrivateGenerationApi } from "../middleware/auth.mjs";
 import { validateApiKeys } from "../middleware/keys.mjs";
 import {
   facadeTransferUpload,
@@ -48,70 +49,80 @@ export function registerApiRoutes(app) {
     });
   });
 
-  app.post("/api/analyze", modelRenderUpload, async (req, res) => {
-    const keys = validateApiKeys(res);
-    if (!keys) return;
+  app.post(
+    "/api/analyze",
+    requirePrivateGenerationApi,
+    modelRenderUpload,
+    async (req, res) => {
+      const keys = validateApiKeys(res);
+      if (!keys) return;
 
-    const file = req.files?.file?.[0];
-    const moodFile = req.files?.mood_reference?.[0];
+      const file = req.files?.file?.[0];
+      const moodFile = req.files?.mood_reference?.[0];
 
-    if (!file?.buffer?.length) {
-      return res.status(400).json({ detail: "请上传 SketchUp 截图（必填）" });
+      if (!file?.buffer?.length) {
+        return res.status(400).json({ detail: "请上传 SketchUp 截图（必填）" });
+      }
+
+      const wanTarget = normalizeWanTarget(req.body?.wan_target);
+      const wanSize = normalizeWanSize(wanTarget, req.body?.wan_size);
+      const atmosphere = normalizeAtmosphere(req.body?.atmosphere);
+      const sceneFigures = normalizeSceneFigures(req.body?.scene_figures);
+
+      try {
+        const result = await runModelRender({
+          ...keys,
+          suFile: file,
+          moodFile,
+          wanTarget,
+          wanSize,
+          atmospherePreset: atmosphere,
+          sceneFigures,
+        });
+        return res.json(result);
+      } catch (err) {
+        const detail = formatApiError(err);
+        console.error("API error:", detail);
+        return res.status(502).json({ detail: `模型 API 请求失败：${detail}` });
+      }
     }
+  );
 
-    const wanTarget = normalizeWanTarget(req.body?.wan_target);
-    const wanSize = normalizeWanSize(wanTarget, req.body?.wan_size);
-    const atmosphere = normalizeAtmosphere(req.body?.atmosphere);
-    const sceneFigures = normalizeSceneFigures(req.body?.scene_figures);
+  app.post(
+    "/api/facade-transfer",
+    requirePrivateGenerationApi,
+    facadeTransferUpload,
+    async (req, res) => {
+      const keys = validateApiKeys(res);
+      if (!keys) return;
 
-    try {
-      const result = await runModelRender({
-        ...keys,
-        suFile: file,
-        moodFile,
-        wanTarget,
-        wanSize,
-        atmospherePreset: atmosphere,
-        sceneFigures,
-      });
-      return res.json(result);
-    } catch (err) {
-      const detail = formatApiError(err);
-      console.error("API error:", detail);
-      return res.status(502).json({ detail: `模型 API 请求失败：${detail}` });
+      const file = req.files?.file?.[0];
+      const facadeFile = req.files?.facade_reference?.[0];
+
+      if (!file?.buffer?.length) {
+        return res.status(400).json({ detail: "请上传 SU 体块截图（必填）" });
+      }
+      if (!facadeFile?.buffer?.length) {
+        return res.status(400).json({ detail: "请上传立面参考图（必填）" });
+      }
+
+      const wanTarget = normalizeWanTarget(req.body?.wan_target);
+      const wanSize = normalizeWanSize(wanTarget, req.body?.wan_size);
+
+      try {
+        const result = await runFacadeTransfer({
+          ...keys,
+          suFile: file,
+          facadeFile,
+          wanTarget,
+          wanSize,
+        });
+        return res.json(result);
+      } catch (err) {
+        const detail = formatApiError(err);
+        console.error("API error:", detail);
+        return res.status(502).json({ detail: `模型 API 请求失败：${detail}` });
+      }
     }
-  });
-
-  app.post("/api/facade-transfer", facadeTransferUpload, async (req, res) => {
-    const keys = validateApiKeys(res);
-    if (!keys) return;
-
-    const file = req.files?.file?.[0];
-    const facadeFile = req.files?.facade_reference?.[0];
-
-    if (!file?.buffer?.length) {
-      return res.status(400).json({ detail: "请上传 SU 体块截图（必填）" });
-    }
-    if (!facadeFile?.buffer?.length) {
-      return res.status(400).json({ detail: "请上传立面参考图（必填）" });
-    }
-
-    const wanTarget = normalizeWanTarget(req.body?.wan_target);
-    const wanSize = normalizeWanSize(wanTarget, req.body?.wan_size);
-
-    try {
-      const result = await runFacadeTransfer({
-        ...keys,
-        suFile: file,
-        facadeFile,
-        wanTarget,
-        wanSize,
-      });
-      return res.json(result);
-    } catch (err) {
-      const detail = formatApiError(err);
-      console.error("API error:", detail);
-      return res.status(502).json({ detail: `模型 API 请求失败：${detail}` });
-    }
-  });
+  );
 }

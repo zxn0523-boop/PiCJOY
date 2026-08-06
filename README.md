@@ -61,11 +61,19 @@ Copy-Item miniprogram/config.example.js miniprogram/config.js
 
 随后填写微信小程序 AppID、CloudBase 环境 ID、云托管服务名和访问域名。
 
+## 生成接口鉴权
+
+- 微信小程序只通过 `wx.cloud.callContainer` 调用 `/api/cloud/*`，服务端会校验 CloudBase 注入的 OpenID、AppID、环境 ID 和调用来源。
+- 云托管环境变量必须配置 `WECHAT_APPIDS`；多个允许的小程序 AppID 使用英文逗号分隔。
+- 云托管中不要配置 `ALLOW_PUBLIC_CLOUD_API=1`。仅供小程序使用时，应在服务设置中关闭公网访问。
+- `/api/analyze`、`/api/facade-transfer` 和 `/api/tasks` 仅供本地开发或可信服务端调用。生产环境如确需调用，配置至少 32 位随机 `GENERATION_API_TOKEN`，并发送 `Authorization: Bearer <token>`。
+- `GENERATION_API_TOKEN` 绝不能写入 Web 页面或小程序源码。
+
 ## 安全说明
 
 - 不要提交 `apikey.env`、`.env`、私钥或腾讯云访问密钥。
 - 模型 API Key 只能保存在服务端或云托管环境变量中。
-- 公网部署前应启用用户鉴权、任务归属校验、请求限流及远程图片地址校验。
+- 公网部署前还应启用请求限流及远程图片地址校验。
 - 如怀疑密钥曾被提交或泄露，应立即在对应平台吊销并重新生成。
 
 ## 部署
