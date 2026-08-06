@@ -78,3 +78,11 @@ export async function uploadResultImage(buffer, cloudPath) {
     temp_url: fileList?.[0]?.tempFileURL || null,
   };
 }
+
+export function openIdFromRequest(req) {
+  return (
+    req.headers["x-wx-openid"] ||
+    req.headers["x-wx-from-openid"] ||
+    (req.headers["x-wx-source"] === "wx_devtools" ? "devtools" : null)
+  );
+}

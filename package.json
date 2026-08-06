@@ -4,8 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "dev": "node --watch server.mjs",
-    "test": "node --test"
+    "dev": "node --watch server.mjs"
   },
   "dependencies": {
     "@cloudbase/node-sdk": "^3.7.0",

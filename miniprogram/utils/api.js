@@ -1,7 +1,23 @@
 const {
   CLOUD_HOSTING_ENV,
   CLOUD_SERVICE,
+  CLOUD_PUBLIC_BASE,
+  USE_PUBLIC_API,
 } = require("../config");
+
+function usePublicApi() {
+  if (!USE_PUBLIC_API || !CLOUD_PUBLIC_BASE || !CLOUD_PUBLIC_BASE.startsWith("http")) {
+    return false;
+  }
+  // 真机/体验版/正式版会校验 request 合法域名；仅开发者工具可走公网直连
+  try {
+    const { platform } = wx.getSystemInfoSync();
+    if (platform !== "devtools") return false;
+  } catch {
+    return false;
+  }
+  return true;
+}
 
 function isRetryableError(err) {
   const text = `${err?.message || ""} ${err?.errMsg || ""}`;
@@ -30,7 +46,7 @@ function unwrapContainerRes(res) {
     }
     if (!msg) msg = `请求失败 HTTP ${code}`;
     if (code === 404 && !body?.detail) {
-      msg = `404：检查 CLOUD_HOSTING_ENV / CLOUD_SERVICE`;
+      msg = `404：检查 CLOUD_PUBLIC_BASE 或 CLOUD_HOSTING_ENV / CLOUD_SERVICE`;
     }
     const err = new Error(msg);
     err.statusCode = code;
@@ -41,6 +57,34 @@ function unwrapContainerRes(res) {
 }
 
 function callApi(path, { method = "GET", data, timeout = 60000 } = {}) {
+  if (usePublicApi()) {
+    const base = CLOUD_PUBLIC_BASE.replace(/\/$/, "");
+    const isBodyMethod = method === "POST" || method === "PUT" || method === "PATCH";
+    return new Promise((resolve, reject) => {
+      wx.request({
+        url: `${base}${path}`,
+        method,
+        data: isBodyMethod ? JSON.stringify(data || {}) : data,
+        timeout,
+        header: { "content-type": "application/json" },
+        success: (res) => {
+          try {
+            resolve(unwrapContainerRes(res));
+          } catch (e) {
+            reject(e);
+          }
+        },
+        fail: (err) => {
+          const errMsg = err.errMsg || "wx.request 失败";
+          const hint = /url not in domain list/i.test(errMsg)
+            ? "（真机需在公众平台配置 request 合法域名，或关闭 USE_PUBLIC_API 改用 callContainer）"
+            : "";
+          reject(new Error(`${errMsg}${hint} → ${base}${path}`));
+        },
+      });
+    });
+  }
+
   return wx.cloud
     .callContainer({
       config: { env: CLOUD_HOSTING_ENV },
@@ -161,7 +205,8 @@ function createCloudTask(payload) {
 }
 
 function testCloudConnection() {
-  console.log("[cloud] test via callContainer");
+  const mode = usePublicApi() ? "public" : "callContainer";
+  console.log(`[cloud] test via ${mode}`);
   return callApi("/api/cloud/health", { timeout: 15000 }).then((body) => {
     console.log("[cloud] health ok:", body);
     return body;
@@ -176,4 +221,5 @@ module.exports = {
   testCloudConnection,
   resolveImageUrl,
   resolveImageAsset,
+  usePublicApi,
 };
