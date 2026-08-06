@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page internal-page history-page">
 
   <view class="h-header">
     <text class="h-title">生成历史</text>

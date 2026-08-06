@@ -1,5 +1,11 @@
 const { testCloudConnection, usePublicApi } = require("../../utils/api");
 const { CLOUD_HOSTING_ENV, CLOUD_SERVICE, CLOUD_PUBLIC_BASE } = require("../../config");
+const {
+  getTestIdentity,
+  normalizeTesterCode,
+  setTesterCode,
+  trackEvent,
+} = require("../../utils/telemetry");
 
 function apiModeHint() {
   if (usePublicApi()) {
@@ -20,22 +26,86 @@ Page({
   data: {
     testing: false,
     testResult: apiModeHint(),
+    testingSetupOpen: false,
+    testerCodeInput: "",
   },
 
   onShow() {
+    this._historyNavigating = false;
+    this._homeTouchStart = null;
     this.setData({ testResult: apiModeHint() });
+    const identity = getTestIdentity();
+    this.setData({ testingSetupOpen: !identity });
+    if (identity) {
+      trackEvent("page_view", { mode: "home", properties: { page: "index" } });
+    }
+  },
+
+  onTesterCodeInput(event) {
+    this.setData({ testerCodeInput: event.detail.value });
+  },
+
+  preventTouchMove() {},
+
+  confirmTesterCode() {
+    const code = normalizeTesterCode(this.data.testerCodeInput);
+    if (!code) {
+      wx.showToast({ title: "请输入如 T01 的测试编号", icon: "none" });
+      return;
+    }
+    try {
+      setTesterCode(code);
+      this.setData({ testingSetupOpen: false, testerCodeInput: code });
+      trackEvent("page_view", { mode: "home", properties: { page: "index" } });
+    } catch (err) {
+      wx.showToast({ title: err.message || "测试编号保存失败", icon: "none" });
+    }
   },
 
   goRender() {
+    if (this._historyNavigating) return;
     wx.navigateTo({ url: "/pages/render/render" });
   },
 
   goFacade() {
+    if (this._historyNavigating) return;
     wx.navigateTo({ url: "/pages/facade/facade" });
   },
 
   goHistory() {
-    wx.navigateTo({ url: "/pages/history/history" });
+    if (this._historyNavigating) return;
+    this._historyNavigating = true;
+    wx.navigateTo({
+      url: "/pages/history/history",
+      fail: () => {
+        this._historyNavigating = false;
+      },
+    });
+  },
+
+  onHomeTouchStart(event) {
+    const touch = event.touches && event.touches[0];
+    this._homeTouchStart = touch
+      ? { x: touch.clientX, y: touch.clientY }
+      : null;
+  },
+
+  onHomeTouchEnd(event) {
+    const start = this._homeTouchStart;
+    const touch = event.changedTouches && event.changedTouches[0];
+    this._homeTouchStart = null;
+    if (!start || !touch) return;
+
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    const isLeftSwipe = deltaX <= -60
+      && Math.abs(deltaX) > Math.abs(deltaY) * 1.2;
+
+    if (isLeftSwipe) this.goHistory();
+  },
+
+  onHomeTouchCancel() {
+    this._homeTouchStart = null;
   },
 
   async testApi() {

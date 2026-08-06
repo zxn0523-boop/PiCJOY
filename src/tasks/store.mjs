@@ -1,6 +1,7 @@
 import { useCloudDb, dbCreateTask, dbGetTask, dbUpdateTask } from "./cloud-db.mjs";
 
 const memory = new Map();
+const persistChains = new Map();
 let idCounter = 0;
 
 export async function createTask(input) {
@@ -17,9 +18,12 @@ export async function createTask(input) {
   memory.set(id, task);
 
   if (useCloudDb()) {
-    dbCreateTask(task).catch((err) => {
+    const pending = dbCreateTask(task).catch((err) => {
       console.error("dbCreateTask failed (memory fallback ok):", err.message);
+    }).finally(() => {
+      if (persistChains.get(task.id) === pending) persistChains.delete(task.id);
     });
+    persistChains.set(task.id, pending);
   }
 
   return task;
@@ -44,9 +48,16 @@ export async function updateTask(id, patch) {
   }
 
   if (useCloudDb()) {
-    dbUpdateTask(id, { ...patch, updatedAt: Date.now() }).catch((err) => {
-      console.error("dbUpdateTask failed:", err.message);
-    });
+    const previous = persistChains.get(id) || Promise.resolve();
+    const next = previous
+      .then(() => dbUpdateTask(id, { ...patch, updatedAt: Date.now() }))
+      .catch((err) => {
+        console.error("dbUpdateTask failed:", err.message);
+      })
+      .finally(() => {
+        if (persistChains.get(id) === next) persistChains.delete(id);
+      });
+    persistChains.set(id, next);
   }
 
   return task || null;

@@ -72,3 +72,14 @@ Copy-Item miniprogram/config.example.js miniprogram/config.js
 ## 部署
 
 后端使用根目录 `Dockerfile` 部署到腾讯云 CloudBase 云托管。小程序代码通过微信开发者工具上传。修改 GitHub 仓库不会自动更新云托管或小程序体验版，除非另行配置持续部署。
+
+## 体验测试埋点
+
+体验版首次打开时要求输入匿名测试编号（如 `T01`）。小程序会将事件暂存在本地，并通过 `callContainer` 批量上报到云托管：
+
+- `tasks`：生成与优化任务、模型、耗时、状态和错误。
+- `test_events`：页面访问、选图、提交、评分、优化和保存等测试事件。
+
+两张集合由服务端首次写入时创建，可在 CloudBase「文档型数据库 → 集合管理」中查看和导出。建议将集合权限保持为仅管理端可读写。修改 `miniprogram/config.js` 中的 `TEST_RUN_ID` 可以区分不同轮次的测试；该部署配置文件不会提交到 Git。
+
+埋点接口为 `POST /api/cloud/test-events`，真机环境仅允许经微信 `callContainer` 调用。写入失败时事件会保留在手机本地，并在之后启动或产生新事件时重试。

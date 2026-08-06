@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page internal-page facade-page">
 
   <!-- ① 图片输入 -->
   <view class="section-card">
@@ -98,6 +98,32 @@
       show-menu-by-longpress
       bindtap="previewResult"
     />
+    <view class="result-feedback">
+      <text class="result-feedback-title">这张结果是否可用？</text>
+      <text class="result-feedback-hint">1 分完全不可用，5 分可直接使用</text>
+      <view class="result-rating-row">
+        <view
+          wx:for="{{ratingOptions}}"
+          wx:key="*this"
+          class="result-rating {{resultRating === item ? 'result-rating-active' : ''}}"
+          data-rating="{{item}}"
+          bindtap="onResultRatingTap"
+        >{{item}}</view>
+      </view>
+      <view wx:if="{{resultRating > 0 && resultRating < 4}}" class="result-issues">
+        <text class="result-issues-title">主要问题是什么？</text>
+        <view class="result-issue-list">
+          <view
+            wx:for="{{resultIssues}}"
+            wx:key="id"
+            class="result-issue {{resultIssue === item.id ? 'result-issue-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onResultIssueTap"
+          >{{item.label}}</view>
+        </view>
+      </view>
+      <text wx:if="{{resultRating >= 4}}" class="result-feedback-thanks">已记录，谢谢反馈</text>
+    </view>
     <view class="result-action-row">
       <button class="btn-result btn-save" loading="{{saving}}" disabled="{{saving || loading}}" bindtap="saveResult">
         保存到相册

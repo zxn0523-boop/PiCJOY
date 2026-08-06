@@ -4,22 +4,39 @@ function collection() {
   return getCloudApp().database().collection("tasks");
 }
 
+let collectionReady;
+
+async function ensureCollection() {
+  if (!collectionReady) {
+    const db = getCloudApp().database();
+    collectionReady = Promise.resolve().then(() => db.createCollection("tasks")).catch((err) => {
+      if (!/exist|already|已存在/i.test(err?.message || "")) {
+        console.warn("[tasks] create collection warning:", err?.message || err);
+      }
+    });
+  }
+  await collectionReady;
+}
+
 export function useCloudDb() {
   return isCloudEnv();
 }
 
 export async function dbCreateTask(task) {
+  await ensureCollection();
   const { keys, files, ...safe } = task;
   await collection().doc(task.id).set(safe);
   return task;
 }
 
 export async function dbGetTask(id) {
+  await ensureCollection();
   const res = await collection().doc(id).get();
   return res?.data?.[0] || null;
 }
 
 export async function dbUpdateTask(id, patch) {
+  await ensureCollection();
   const { keys, files, ...safe } = patch;
   await collection().doc(id).update(safe);
   const task = await dbGetTask(id);

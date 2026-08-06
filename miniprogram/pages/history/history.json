@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "生成历史"
+  "navigationBarTitleText": "生成历史",
+  "navigationBarBackgroundColor": "#FBFAF8",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#FBFAF8"
 }

@@ -1,5 +1,6 @@
 const { getHistory, removeHistory } = require("../../utils/history");
 const { saveImageToAlbum } = require("../../utils/save-image");
+const { trackEvent } = require("../../utils/telemetry");
 
 Page({
   data: {
@@ -15,6 +16,12 @@ Page({
       return;
     }
     this.setData({ item });
+    trackEvent("page_view", {
+      mode: "history",
+      taskId: item.id,
+      rootTaskId: item.root_task_id || item.id,
+      properties: { page: "history-detail", revision_no: item.revision_no || 0 },
+    });
   },
 
   preview() {
@@ -32,8 +39,24 @@ Page({
         cloudFileId: cloud_file_id || undefined,
         taskId: id || undefined,
       });
+      trackEvent("image_save_succeeded", {
+        mode: this.data.item.mode,
+        taskId: id,
+        rootTaskId: this.data.item.root_task_id || id,
+        properties: { revision_no: this.data.item.revision_no || 0 },
+      });
       wx.showToast({ title: "已保存", icon: "success" });
     } catch (err) {
+      trackEvent("image_save_failed", {
+        mode: this.data.item.mode,
+        taskId: id,
+        rootTaskId: this.data.item.root_task_id || id,
+        properties: {
+          revision_no: this.data.item.revision_no || 0,
+          error_stage: "save",
+          error_summary: err.message || "保存失败",
+        },
+      });
       wx.showToast({ title: err.message || "保存失败", icon: "none" });
     } finally {
       this.setData({ saving: false });

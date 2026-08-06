@@ -9,14 +9,14 @@
 .h-title {
   font-size: 40rpx;
   font-weight: 700;
-  color: #EDE9FE;
+  color: #24201e;
 }
 .h-clear-btn {
   background: transparent;
   border: 1rpx solid rgba(239, 68, 68, 0.25);
-  color: #FCA5A5;
+  color: #a3443a;
   font-size: 24rpx;
-  border-radius: 12rpx;
+  border-radius: 4rpx;
   padding: 0;
   height: 60rpx;
   line-height: 60rpx;
@@ -35,14 +35,14 @@
 .h-empty-text {
   display: block;
   font-size: 30rpx;
-  color: #5E5A7A;
+  color: #766e68;
   font-weight: 500;
 }
 .h-empty-hint {
   display: block;
   margin-top: 12rpx;
   font-size: 24rpx;
-  color: #3E3A5A;
+  color: #9a918b;
 }
 
 .h-list {
@@ -56,18 +56,19 @@
   display: flex;
   gap: 20rpx;
   padding: 20rpx;
-  background: #13102A;
-  border-radius: 24rpx;
-  border: 1rpx solid rgba(139, 92, 246, 0.1);
+  background: #fffdfb;
+  border-radius: 6rpx;
+  border: 1rpx solid rgba(54, 48, 44, 0.12);
+  box-shadow: 0 8rpx 24rpx rgba(54, 48, 44, 0.05);
   overflow: hidden;
 }
 
 .h-thumb {
   width: 136rpx;
   height: 136rpx;
-  border-radius: 16rpx;
+  border-radius: 4rpx;
   flex-shrink: 0;
-  background: #0C0A18;
+  background: #f2efec;
 }
 .h-thumb-fail {
   display: flex;
@@ -75,7 +76,7 @@
   justify-content: center;
   background: rgba(239, 68, 68, 0.08);
   border: 1rpx solid rgba(239, 68, 68, 0.15);
-  color: #FCA5A5;
+  color: #a3443a;
   font-size: 22rpx;
 }
 
@@ -90,7 +91,7 @@
 .h-info-title {
   font-size: 28rpx;
   font-weight: 600;
-  color: #EDE9FE;
+  color: #2f2a27;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -102,24 +103,24 @@
 }
 .h-tag {
   padding: 4rpx 14rpx;
-  border-radius: 999rpx;
+  border-radius: 4rpx;
   font-size: 20rpx;
-  background: rgba(139, 92, 246, 0.12);
-  color: #A78BFA;
-  border: 1rpx solid rgba(139, 92, 246, 0.2);
+  background: #f3f0ed;
+  color: #625b56;
+  border: 1rpx solid rgba(54, 48, 44, 0.14);
 }
 .h-tag-amber {
   background: rgba(245, 158, 11, 0.1);
-  color: #FCD34D;
+  color: #8a5a16;
   border-color: rgba(245, 158, 11, 0.2);
 }
 .h-info-time {
   font-size: 22rpx;
-  color: #5E5A7A;
+  color: #8c837d;
 }
 .h-info-error {
   font-size: 22rpx;
-  color: #FCA5A5;
+  color: #a3443a;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

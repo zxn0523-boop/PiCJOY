@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "模型渲染"
+  "navigationBarTitleText": "实景渲染",
+  "navigationBarBackgroundColor": "#FBFAF8",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#FBFAF8"
 }

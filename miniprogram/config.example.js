@@ -4,4 +4,5 @@ module.exports = {
   CLOUD_SERVICE: "renderer-api",
   CLOUD_PUBLIC_BASE: "https://replace-with-your-cloud-host",
   USE_PUBLIC_API: false,
+  TEST_RUN_ID: "picjoy-pilot-v1",
 };

@@ -1,4 +1,5 @@
 const { CLOUD_STORAGE_ENV } = require("./config");
+const { flushEvents } = require("./utils/telemetry");
 
 App({
   onLaunch() {
@@ -10,5 +11,10 @@ App({
       env: CLOUD_STORAGE_ENV,
       traceUser: true,
     });
+    setTimeout(() => flushEvents(), 1200);
+  },
+
+  onShow() {
+    setTimeout(() => flushEvents(), 500);
   },
 });

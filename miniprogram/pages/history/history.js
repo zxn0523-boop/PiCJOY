@@ -1,4 +1,5 @@
 const { listHistory, clearHistory } = require("../../utils/history");
+const { trackEvent } = require("../../utils/telemetry");
 
 Page({
   data: {
@@ -7,6 +8,7 @@ Page({
 
   onShow() {
     this.loadList();
+    trackEvent("page_view", { mode: "history", properties: { page: "history" } });
   },
 
   loadList() {

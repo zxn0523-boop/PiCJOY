@@ -1,43 +1,70 @@
-<view class="index-page">
+<view
+  class="figma-home"
+  bindtouchstart="onHomeTouchStart"
+  bindtouchend="onHomeTouchEnd"
+  bindtouchcancel="onHomeTouchCancel"
+>
+  <view class="figma-home__header">
+    <text class="figma-home__brand">PiCJOY</text>
+    <text class="figma-home__tagline">图满意</text>
+  </view>
 
-  <!-- Header -->
-  <view class="i-header">
-    <view class="i-header-left">
-      <text class="i-title">建筑 AI 渲染</text>
-      <text class="i-sub">SU 截图 → 万相写实效果图</text>
+  <view class="figma-home__entry figma-home__entry-render" bindtap="goRender" hover-class="figma-home__entry-pressed">
+    <view class="figma-home__title-block figma-home__title-block-render">
+      <text>实景</text>
+      <text>渲染</text>
     </view>
-    <view class="i-logo">
-      <text class="i-logo-text">✦</text>
+    <view class="figma-home__render-image-wrap">
+      <image class="figma-home__render-image" src="/assets/home/render-hero.jpg" mode="aspectFill" />
     </view>
   </view>
 
-  <!-- Primary card: 模型渲染 -->
-  <view class="i-card-primary" bindtap="goRender">
-
-    <text class="i-card-title">模型渲染</text>
-    <text class="i-card-desc">上传 SketchUp 截图，一键生成写实建筑效果图，支持氛围快选与配景人物</text>
-    <view class="i-card-foot">
-      <text class="i-card-cta">开始渲染</text>
-      <view class="i-card-arrow">→</view>
+  <view class="figma-home__entry figma-home__entry-facade" bindtap="goFacade" hover-class="figma-home__entry-pressed">
+    <view class="figma-home__facade-image-wrap">
+      <image class="figma-home__facade-image" src="/assets/home/facade-composite.jpg" mode="aspectFill" />
+    </view>
+    <view class="figma-home__title-block figma-home__title-block-facade">
+      <text>立面</text>
+      <text>迁移</text>
     </view>
   </view>
 
-  <!-- Secondary row -->
-  <view class="i-row">
-    <view class="i-card-sm" bindtap="goFacade">
-      <text class="i-sm-title">立面迁移</text>
-      <text class="i-sm-desc">套入参考立面风格</text>
-    </view>
-    <view class="i-card-sm i-card-sm-amber" bindtap="goHistory">
-      <text class="i-sm-title">生成历史</text>
-      <text class="i-sm-desc">查看过往成图记录</text>
+  <view class="figma-home__entry figma-home__entry-style">
+    <view class="figma-home__title-block figma-home__title-block-style">
+      <text>风格</text>
+      <view class="figma-home__style-line">
+        <text>渲染</text>
+        <text class="figma-home__coming-soon">（敬请期待）</text>
+      </view>
     </view>
   </view>
 
-  <!-- Test connection -->
-  <view class="i-footer">
-    <button class="i-test-btn" bindtap="testApi" loading="{{testing}}">测试后端连接</button>
-    <text class="i-test-hint">{{testResult}}</text>
+  <view class="figma-home__spacer" />
+
+  <view class="figma-home__history" bindtap="goHistory" hover-class="figma-home__history-pressed">
+    <image class="figma-home__history-arrow" src="/assets/home/history-arrow.png" mode="aspectFit" />
+    <text class="figma-home__history-text">我的生成历史</text>
   </view>
 
+  <view
+    wx:if="{{testingSetupOpen}}"
+    class="test-setup-mask"
+    catchtouchstart="preventTouchMove"
+    catchtouchmove="preventTouchMove"
+    catchtouchend="preventTouchMove"
+  >
+    <view class="test-setup-dialog">
+      <text class="test-setup-title">开始体验测试</text>
+      <text class="test-setup-desc">请输入收到的匿名测试编号。我们只记录操作步骤、生成耗时和结果评分，不收集昵称或手机号。</text>
+      <input
+        class="test-setup-input"
+        maxlength="16"
+        value="{{testerCodeInput}}"
+        bindinput="onTesterCodeInput"
+        placeholder="例如 T01"
+        placeholder-class="test-setup-placeholder"
+      />
+      <button class="test-setup-button" bindtap="confirmTesterCode">同意并开始测试</button>
+    </view>
+  </view>
 </view>

@@ -5,6 +5,7 @@ const {
 } = require("./api");
 const { addFromTask, addFailed } = require("./history");
 const { createTaskProgress } = require("./progress");
+const { createAttemptId, trackEvent } = require("./telemetry");
 
 const REFINEMENT_CATEGORIES = [
   { id: "structure", label: "建筑结构" },
@@ -33,10 +34,24 @@ async function refineCurrentResult(page, { mode }) {
   page._progress.setPhase("create");
   let taskId = null;
   let completed = false;
+  const attemptId = createAttemptId();
+  const startedAt = Date.now();
+  const refinementCategory = page.data.refinementCategory || "other";
+  trackEvent("refinement_submitted", {
+    mode,
+    attemptId,
+    taskId: parentTaskId,
+    rootTaskId: page.data.resultRootTaskId || parentTaskId,
+    properties: {
+      revision_no: Number(page.data.revisionNo) || 0,
+      refinement_category: refinementCategory,
+      feedback_length: feedback.length,
+    },
+  });
 
   try {
     const created = await createRefinementTask(parentTaskId, {
-      category: page.data.refinementCategory || "other",
+      category: refinementCategory,
       feedback,
     });
     taskId = created.task_id;
@@ -59,16 +74,45 @@ async function refineCurrentResult(page, { mode }) {
       resultUrl: asset.url,
       resultCloudFileId: asset.cloudFileId || "",
       resultTaskId: asset.taskId || taskId,
+      resultRootTaskId: task.root_task_id || page.data.resultRootTaskId || parentTaskId,
       revisionNo: Number(task.revision_no) || 0,
       refinementOpen: false,
       refinementCategory: "",
       refinementFeedback: "",
+      resultRating: 0,
+      resultIssue: "",
+    });
+    trackEvent("refinement_succeeded", {
+      mode,
+      attemptId,
+      taskId: asset.taskId || taskId,
+      rootTaskId: task.root_task_id || page.data.resultRootTaskId || parentTaskId,
+      properties: {
+        revision_no: Number(task.revision_no) || 0,
+        refinement_category: refinementCategory,
+        feedback_length: feedback.length,
+        duration_ms: Date.now() - startedAt,
+      },
     });
     addFromTask(task, asset.url);
     wx.showToast({ title: "优化完成，上一版已保留", icon: "none" });
   } catch (err) {
     const msg = err.errMsg || err.message || "优化失败";
     console.error("[refinement]", msg, err);
+    trackEvent("refinement_failed", {
+      mode,
+      attemptId,
+      taskId: taskId || parentTaskId,
+      rootTaskId: page.data.resultRootTaskId || parentTaskId,
+      properties: {
+        revision_no: Number(page.data.revisionNo) || 0,
+        refinement_category: refinementCategory,
+        feedback_length: feedback.length,
+        duration_ms: Date.now() - startedAt,
+        error_stage: taskId ? "refinement" : "refinement_create",
+        error_summary: msg,
+      },
+    });
     if (taskId) {
       addFailed({
         id: taskId,

@@ -7,6 +7,12 @@ const {
   REFINEMENT_CATEGORIES,
   refineCurrentResult,
 } = require("../../utils/refinement");
+const { createAttemptId, trackEvent } = require("../../utils/telemetry");
+const {
+  feedbackData,
+  rateResult,
+  selectResultIssue,
+} = require("../../utils/result-feedback");
 
 Page({
   data: {
@@ -28,11 +34,17 @@ Page({
     resultUrl: "",
     resultCloudFileId: "",
     resultTaskId: "",
+    resultRootTaskId: "",
     revisionNo: 0,
     refinementOpen: false,
     refinementCategories: REFINEMENT_CATEGORIES,
     refinementCategory: "",
     refinementFeedback: "",
+    ...feedbackData(),
+  },
+
+  onLoad() {
+    trackEvent("page_view", { mode: "facade-transfer", properties: { page: "facade" } });
   },
 
   onUnload() {
@@ -46,6 +58,10 @@ Page({
       success: (res) => {
         const path = res.tempFiles[0].tempFilePath;
         this.setData({ suPath: path, suPreview: path });
+        trackEvent("image_selected", {
+          mode: "facade-transfer",
+          properties: { asset_type: "su" },
+        });
       },
     });
   },
@@ -57,6 +73,10 @@ Page({
       success: (res) => {
         const path = res.tempFiles[0].tempFilePath;
         this.setData({ facadePath: path, facadePreview: path });
+        trackEvent("image_selected", {
+          mode: "facade-transfer",
+          properties: { asset_type: "facade" },
+        });
       },
     });
   },
@@ -90,6 +110,8 @@ Page({
       refinementOpen: false,
       refinementCategory: "",
       refinementFeedback: "",
+      resultRating: 0,
+      resultIssue: "",
     });
     this._progress = createTaskProgress(this);
     this._progress.start();
@@ -97,6 +119,13 @@ Page({
     const wan_target = this.data.wanModelIds[this.data.modelIndex];
     const wan_size = this.data.sizes[this.data.sizeIndex];
     let taskId = null;
+    const attemptId = createAttemptId();
+    const startedAt = Date.now();
+    trackEvent("generation_submitted", {
+      mode: "facade-transfer",
+      attemptId,
+      properties: { wan_target, wan_size },
+    });
 
     try {
       this._progress.setPhase("upload");
@@ -117,6 +146,13 @@ Page({
         facade_file_id: facade.fileID,
       });
       taskId = task_id;
+      trackEvent("generation_created", {
+        mode: "facade-transfer",
+        attemptId,
+        taskId,
+        rootTaskId: taskId,
+        properties: { wan_target, wan_size },
+      });
 
       const task = await pollTask(task_id, {
         onProgress: (body) => {
@@ -136,11 +172,37 @@ Page({
         resultUrl: asset.url,
         resultCloudFileId: asset.cloudFileId || "",
         resultTaskId: asset.taskId || task_id,
+        resultRootTaskId: task.root_task_id || task.id || task_id,
+      });
+      trackEvent("generation_succeeded", {
+        mode: "facade-transfer",
+        attemptId,
+        taskId: asset.taskId || task_id,
+        rootTaskId: task.root_task_id || task.id || task_id,
+        properties: {
+          wan_target,
+          wan_size,
+          duration_ms: Date.now() - startedAt,
+          revision_no: 0,
+        },
       });
       addFromTask(task, asset.url);
       wx.showToast({ title: "完成", icon: "success" });
     } catch (err) {
       const msg = err.message || "失败";
+      trackEvent("generation_failed", {
+        mode: "facade-transfer",
+        attemptId,
+        taskId,
+        rootTaskId: taskId,
+        properties: {
+          wan_target,
+          wan_size,
+          duration_ms: Date.now() - startedAt,
+          error_stage: taskId ? "generation" : "upload_or_create",
+          error_summary: msg,
+        },
+      });
       if (taskId) {
         addFailed({
           id: taskId,
@@ -165,7 +227,16 @@ Page({
   },
 
   toggleRefinement() {
-    this.setData({ refinementOpen: !this.data.refinementOpen });
+    const opening = !this.data.refinementOpen;
+    this.setData({ refinementOpen: opening });
+    if (opening) {
+      trackEvent("refinement_opened", {
+        mode: "facade-transfer",
+        taskId: this.data.resultTaskId,
+        rootTaskId: this.data.resultRootTaskId || this.data.resultTaskId,
+        properties: { revision_no: this.data.revisionNo },
+      });
+    }
   },
 
   onRefinementCategoryTap(e) {
@@ -183,6 +254,14 @@ Page({
     return refineCurrentResult(this, { mode: "facade-transfer" });
   },
 
+  onResultRatingTap(event) {
+    rateResult(this, event, "facade-transfer");
+  },
+
+  onResultIssueTap(event) {
+    selectResultIssue(this, event, "facade-transfer");
+  },
+
   async saveResult() {
     if (!this.data.resultUrl && !this.data.resultCloudFileId) {
       wx.showToast({ title: "暂无成图", icon: "none" });
@@ -195,8 +274,24 @@ Page({
         cloudFileId: this.data.resultCloudFileId || undefined,
         taskId: this.data.resultTaskId || undefined,
       });
+      trackEvent("image_save_succeeded", {
+        mode: "facade-transfer",
+        taskId: this.data.resultTaskId,
+        rootTaskId: this.data.resultRootTaskId || this.data.resultTaskId,
+        properties: { revision_no: this.data.revisionNo },
+      });
       wx.showToast({ title: "已保存到相册", icon: "success" });
     } catch (err) {
+      trackEvent("image_save_failed", {
+        mode: "facade-transfer",
+        taskId: this.data.resultTaskId,
+        rootTaskId: this.data.resultRootTaskId || this.data.resultTaskId,
+        properties: {
+          revision_no: this.data.revisionNo,
+          error_stage: "save",
+          error_summary: err.message || "保存失败",
+        },
+      });
       wx.showToast({
         title: (err.message || "保存失败").slice(0, 20),
         icon: "none",
