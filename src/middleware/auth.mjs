@@ -84,9 +84,13 @@ export function resolveWechatIdentity(req) {
     };
   }
 
-  const expectedEnv = String(process.env.TCB_ENV || "").trim();
+  // TCB_ENV selects the environment used by the server-side CloudBase SDK.
+  // It is not necessarily the environment carried by callContainer (for
+  // example when storage, hosting, or shared environments are separated).
+  // Only enforce the caller environment when an explicit allowlist is set.
+  const allowedEnvIds = csvEnv("WECHAT_ENV_IDS");
   const requestEnv = header(req, "x-wx-env");
-  if (!expectedEnv || requestEnv !== expectedEnv) {
+  if (allowedEnvIds.length && !allowedEnvIds.includes(requestEnv)) {
     return {
       ok: false,
       status: 401,
