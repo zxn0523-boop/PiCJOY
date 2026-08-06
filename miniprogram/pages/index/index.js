@@ -1,10 +1,7 @@
-const { testCloudConnection, usePublicApi } = require("../../utils/api");
-const { CLOUD_HOSTING_ENV, CLOUD_SERVICE, CLOUD_PUBLIC_BASE } = require("../../config");
+const { testCloudConnection } = require("../../utils/api");
+const { CLOUD_HOSTING_ENV, CLOUD_SERVICE } = require("../../config");
 
 function apiModeHint() {
-  if (usePublicApi()) {
-    return `开发者工具 · 公网: ${CLOUD_PUBLIC_BASE}`;
-  }
   try {
     const platform = wx.getSystemInfoSync().platform;
     if (platform !== "devtools") {
@@ -43,7 +40,7 @@ Page({
     try {
       const body = await testCloudConnection();
       this.setData({
-        testResult: `成功: cloud=${body.cloud}, tcb=${body.tcb_env || "-"}`,
+        testResult: `成功: cloud=${body.cloud}`,
       });
       wx.showToast({ title: "连接成功", icon: "success" });
     } catch (err) {
