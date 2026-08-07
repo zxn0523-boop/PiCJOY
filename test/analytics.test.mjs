@@ -57,6 +57,24 @@ test("rejects invalid ratings and issue categories instead of persisting them", 
   assert.deepEqual(event.properties, {});
 });
 
+test("keeps structured rating reasons and a bounded revision prompt", () => {
+  const event = normalizeTestEvent(validEvent({
+    event_name: "refinement_submitted",
+    properties: {
+      previous_rating: 3,
+      rating_outcome: "needs_adjustment",
+      issue_categories: ["material", "preservation", "private-note", "material"],
+      revision_prompt: "将木饰面改成浅灰色石材" + "x".repeat(600),
+      issue_selected: true,
+    },
+  }));
+  assert.equal(event.properties.previous_rating, 3);
+  assert.equal(event.properties.rating_outcome, "needs_adjustment");
+  assert.deepEqual(event.properties.issue_categories, ["material", "preservation"]);
+  assert.equal(event.properties.revision_prompt.length, 500);
+  assert.equal(event.properties.issue_selected, true);
+});
+
 test("creates deterministic pseudonymous actor ids", () => {
   const first = anonymousActorId("openid-a");
   const second = anonymousActorId("openid-a");

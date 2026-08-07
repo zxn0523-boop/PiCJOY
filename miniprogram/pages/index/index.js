@@ -45,8 +45,6 @@ Page({
     this.setData({ testerCodeInput: event.detail.value });
   },
 
-  preventTouchMove() {},
-
   confirmTesterCode() {
     const code = normalizeTesterCode(this.data.testerCodeInput);
     if (!code) {
@@ -84,6 +82,10 @@ Page({
   },
 
   onHomeTouchStart(event) {
+    if (this.data.testingSetupOpen) {
+      this._homeTouchStart = null;
+      return;
+    }
     const touch = event.touches && event.touches[0];
     this._homeTouchStart = touch
       ? { x: touch.clientX, y: touch.clientY }
@@ -91,6 +93,10 @@ Page({
   },
 
   onHomeTouchEnd(event) {
+    if (this.data.testingSetupOpen) {
+      this._homeTouchStart = null;
+      return;
+    }
     const start = this._homeTouchStart;
     const touch = event.changedTouches && event.changedTouches[0];
     this._homeTouchStart = null;

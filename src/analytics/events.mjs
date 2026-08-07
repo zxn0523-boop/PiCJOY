@@ -14,6 +14,7 @@ export const TEST_EVENT_NAMES = new Set([
   "refinement_failed",
   "result_rated",
   "result_issue_selected",
+  "result_issue_toggled",
   "image_save_succeeded",
   "image_save_failed",
 ]);
@@ -26,8 +27,15 @@ export const RESULT_ISSUES = new Set([
   "composition",
   "clarity",
   "style",
+  "object_position",
+  "preservation",
+  "artifacts",
+  "too_slow",
+  "unclear_operation",
   "other",
 ]);
+
+const RATING_OUTCOMES = new Set(["usable", "needs_adjustment", "unusable"]);
 
 const MODES = new Set(["model-render", "facade-transfer", "history", "home"]);
 const PROPERTY_RULES = {
@@ -39,11 +47,16 @@ const PROPERTY_RULES = {
   scene_figures: "boolean",
   has_mood_reference: "boolean",
   rating: "rating",
+  previous_rating: "rating",
+  rating_outcome: "outcome",
   issue_category: "issue",
+  issue_categories: "issues",
+  issue_selected: "boolean",
   refinement_category: "issue",
   revision_no: "integer",
   duration_ms: "integer",
   feedback_length: "integer",
+  revision_prompt: "prompt",
   error_stage: "string",
   error_code: "string",
   error_summary: "string",
@@ -89,6 +102,14 @@ function normalizeProperties(input) {
       }
     }
     if (type === "issue" && RESULT_ISSUES.has(value)) output[key] = value;
+    if (type === "issues" && Array.isArray(value)) {
+      output[key] = [...new Set(value.filter((item) => RESULT_ISSUES.has(item)))].slice(0, 10);
+    }
+    if (type === "outcome" && RATING_OUTCOMES.has(value)) output[key] = value;
+    if (type === "prompt") {
+      const text = cleanString(value, 500);
+      if (text) output[key] = text;
+    }
   }
 
   return output;

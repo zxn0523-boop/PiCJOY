@@ -46,16 +46,10 @@
     <text class="figma-home__history-text">我的生成历史</text>
   </view>
 
-  <view
-    wx:if="{{testingSetupOpen}}"
-    class="test-setup-mask"
-    catchtouchstart="preventTouchMove"
-    catchtouchmove="preventTouchMove"
-    catchtouchend="preventTouchMove"
-  >
+  <view wx:if="{{testingSetupOpen}}" class="test-setup-mask">
     <view class="test-setup-dialog">
       <text class="test-setup-title">开始体验测试</text>
-      <text class="test-setup-desc">请输入收到的匿名测试编号。我们只记录操作步骤、生成耗时和结果评分，不收集昵称或手机号。</text>
+      <text class="test-setup-desc">请输入收到的匿名测试编号。我们会记录操作步骤、生成耗时、结果评分、问题标签和修改意见，用于改进产品；不收集昵称或手机号。</text>
       <input
         class="test-setup-input"
         maxlength="16"

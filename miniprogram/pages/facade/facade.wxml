@@ -100,7 +100,7 @@
     />
     <view class="result-feedback">
       <text class="result-feedback-title">这张结果是否可用？</text>
-      <text class="result-feedback-hint">1 分完全不可用，5 分可直接使用</text>
+      <text class="result-feedback-hint">1 完全不可用 · 2 主要不符 · 3 需修改 · 4 基本可用 · 5 可直接使用</text>
       <view class="result-rating-row">
         <view
           wx:for="{{ratingOptions}}"
@@ -111,16 +111,17 @@
         >{{item}}</view>
       </view>
       <view wx:if="{{resultRating > 0 && resultRating < 4}}" class="result-issues">
-        <text class="result-issues-title">主要问题是什么？</text>
+        <text class="result-issues-title">主要问题是什么？（可多选）</text>
         <view class="result-issue-list">
           <view
             wx:for="{{resultIssues}}"
             wx:key="id"
-            class="result-issue {{resultIssue === item.id ? 'result-issue-active' : ''}}"
+            class="result-issue {{item.selected ? 'result-issue-active' : ''}}"
             data-id="{{item.id}}"
             bindtap="onResultIssueTap"
           >{{item.label}}</view>
         </view>
+        <text class="result-issues-hint">如需继续调整，点击下方“优化这张图”并描述具体改法</text>
       </view>
       <text wx:if="{{resultRating >= 4}}" class="result-feedback-thanks">已记录，谢谢反馈</text>
     </view>

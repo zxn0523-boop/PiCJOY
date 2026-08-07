@@ -1079,6 +1079,7 @@ button {
   margin-top: 6rpx;
   color: #8c837d;
   font-size: 21rpx;
+  line-height: 1.55;
 }
 
 .internal-page .result-rating-row {
@@ -1111,6 +1112,14 @@ button {
   flex-wrap: wrap;
   gap: 10rpx;
   margin-top: 14rpx;
+}
+
+.internal-page .result-issues-hint {
+  display: block;
+  margin-top: 14rpx;
+  color: #8c837d;
+  font-size: 21rpx;
+  line-height: 1.5;
 }
 
 .internal-page .result-issue {

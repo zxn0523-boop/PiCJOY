@@ -110,8 +110,7 @@ Page({
       refinementOpen: false,
       refinementCategory: "",
       refinementFeedback: "",
-      resultRating: 0,
-      resultIssue: "",
+      ...feedbackData(),
     });
     this._progress = createTaskProgress(this);
     this._progress.start();

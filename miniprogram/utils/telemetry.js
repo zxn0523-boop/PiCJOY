@@ -140,12 +140,14 @@ function createAttemptId() {
 
 const RESULT_ISSUES = [
   { id: "structure", label: "建筑结构" },
-  { id: "material", label: "材质/立面" },
-  { id: "lighting", label: "光影" },
-  { id: "landscape", label: "配景" },
-  { id: "composition", label: "构图" },
-  { id: "clarity", label: "清晰度" },
+  { id: "material", label: "材质/颜色" },
+  { id: "object_position", label: "物体位置" },
+  { id: "preservation", label: "原图保留不足" },
+  { id: "lighting", label: "光影/氛围" },
+  { id: "artifacts", label: "细节失真" },
   { id: "style", label: "风格不符" },
+  { id: "too_slow", label: "生成太慢" },
+  { id: "unclear_operation", label: "操作不清楚" },
   { id: "other", label: "其他" },
 ];
 

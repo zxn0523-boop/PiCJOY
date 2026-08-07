@@ -6,6 +6,7 @@ const {
 const { addFromTask, addFailed } = require("./history");
 const { createTaskProgress } = require("./progress");
 const { createAttemptId, trackEvent } = require("./telemetry");
+const { feedbackData } = require("./result-feedback");
 
 const REFINEMENT_CATEGORIES = [
   { id: "structure", label: "建筑结构" },
@@ -37,6 +38,9 @@ async function refineCurrentResult(page, { mode }) {
   const attemptId = createAttemptId();
   const startedAt = Date.now();
   const refinementCategory = page.data.refinementCategory || "other";
+  const issueCategories = page.data.resultIssueIds || [];
+  const previousRating = Number(page.data.resultRating) || undefined;
+  const wanTarget = page.data.wanModelIds?.[page.data.modelIndex];
   trackEvent("refinement_submitted", {
     mode,
     attemptId,
@@ -45,7 +49,11 @@ async function refineCurrentResult(page, { mode }) {
     properties: {
       revision_no: Number(page.data.revisionNo) || 0,
       refinement_category: refinementCategory,
+      issue_categories: issueCategories,
+      previous_rating: previousRating,
+      revision_prompt: feedback,
       feedback_length: feedback.length,
+      wan_target: wanTarget,
     },
   });
 
@@ -79,8 +87,7 @@ async function refineCurrentResult(page, { mode }) {
       refinementOpen: false,
       refinementCategory: "",
       refinementFeedback: "",
-      resultRating: 0,
-      resultIssue: "",
+      ...feedbackData(),
     });
     trackEvent("refinement_succeeded", {
       mode,
@@ -90,7 +97,10 @@ async function refineCurrentResult(page, { mode }) {
       properties: {
         revision_no: Number(task.revision_no) || 0,
         refinement_category: refinementCategory,
+        issue_categories: issueCategories,
+        previous_rating: previousRating,
         feedback_length: feedback.length,
+        wan_target: wanTarget,
         duration_ms: Date.now() - startedAt,
       },
     });
