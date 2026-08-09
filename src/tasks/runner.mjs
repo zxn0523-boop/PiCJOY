@@ -1,3 +1,5 @@
+import { performance } from "node:perf_hooks";
+
 import { getApiKeysOrThrow } from "../config/env.mjs";
 import {
   normalizeMode,
@@ -19,6 +21,58 @@ import { runRefinement } from "../services/refinement.mjs";
 import { createTask, getTask, updateTask } from "./store.mjs";
 
 const running = new Set();
+
+const METRIC_KEYS = {
+  prepare: "prepare_ms",
+  preparing: "prepare_ms",
+  analyzing: "analysis_ms",
+  generating: "generation_ms",
+  result_transfer: "result_transfer_ms",
+};
+
+export function createTaskMetrics(now = () => performance.now()) {
+  const startedAt = now();
+  const durations = {};
+  let activeKey = null;
+  let activeSince = startedAt;
+  let stoppedAt = null;
+
+  const closeActive = (at) => {
+    if (!activeKey) return;
+    durations[activeKey] = (durations[activeKey] || 0) + Math.max(0, at - activeSince);
+  };
+
+  return {
+    enter(phase) {
+      if (stoppedAt !== null) return;
+      const nextKey = METRIC_KEYS[phase] || null;
+      if (!nextKey || nextKey === activeKey) return;
+      const at = now();
+      closeActive(at);
+      activeKey = nextKey;
+      activeSince = at;
+    },
+    finish() {
+      if (stoppedAt === null) {
+        stoppedAt = now();
+        closeActive(stoppedAt);
+        activeKey = null;
+      }
+
+      const metrics = { schema_version: 1 };
+      let measuredMs = 0;
+      for (const key of new Set(Object.values(METRIC_KEYS))) {
+        if (durations[key] === undefined) continue;
+        const value = Math.max(0, Math.round(durations[key]));
+        metrics[key] = value;
+        measuredMs += value;
+      }
+      metrics.server_total_ms = Math.max(0, Math.round(stoppedAt - startedAt));
+      metrics.overhead_ms = Math.max(0, metrics.server_total_ms - measuredMs);
+      return metrics;
+    },
+  };
+}
 
 export function assertGenerationSucceeded(result) {
   const generation = result?.generation;
@@ -76,6 +130,7 @@ export async function enqueueTask({
     phase: null,
     result: null,
     error: null,
+    metrics: null,
   });
 
   setImmediate(() => {
@@ -111,7 +166,9 @@ async function runTask(taskId) {
   }
 
   const { mode, wan_target, wan_size } = task;
+  const timing = createTaskMetrics();
   const onPhase = (phase) => {
+    timing.enter(phase);
     updateTask(taskId, { status: phase, phase }).catch((err) => {
       console.error("updateTask phase error:", err);
     });
@@ -120,6 +177,7 @@ async function runTask(taskId) {
   try {
     const initialPhase = task.task_type === "refinement" ? "preparing" : "analyzing";
     await updateTask(taskId, { status: initialPhase, phase: initialPhase });
+    timing.enter("prepare");
     const keys = getApiKeysOrThrow();
 
     let result;
@@ -170,21 +228,26 @@ async function runTask(taskId) {
     }
 
     assertGenerationSucceeded(result);
+    timing.enter("result_transfer");
     const finalResult = await attachCloudGenerationUrls(result, taskId);
+    const metrics = timing.finish();
 
     await updateTask(taskId, {
       status: "done",
       phase: "done",
       result: finalResult,
       error: null,
+      metrics,
     });
   } catch (err) {
     const detail = formatApiError(err);
+    const metrics = timing.finish();
     console.error(`Task ${taskId} failed:`, detail);
     await updateTask(taskId, {
       status: "failed",
       phase: "failed",
       error: detail,
+      metrics,
     });
   } finally {
     running.delete(taskId);

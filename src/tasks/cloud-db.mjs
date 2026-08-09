@@ -38,10 +38,11 @@ export async function dbGetTask(id) {
 export function prepareTaskUpdate(db, patch) {
   const { keys, files, ...safe } = patch;
   const update = { ...safe };
-  if (Object.prototype.hasOwnProperty.call(update, "result")) {
-    // CloudBase otherwise expands nested object fields. That fails when the
+  for (const field of ["result", "metrics"]) {
+    if (!Object.prototype.hasOwnProperty.call(update, field)) continue;
+    // CloudBase otherwise expands nested object fields. That fails when an
     // existing value is null (for example: result.atmosphere_label).
-    update.result = db.command.set(update.result);
+    update[field] = db.command.set(update[field]);
   }
   return update;
 }

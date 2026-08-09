@@ -9,7 +9,10 @@ import {
 } from "../src/lib/image.mjs";
 import { safeWanError } from "../src/services/wan.mjs";
 import { prepareTaskUpdate } from "../src/tasks/cloud-db.mjs";
-import { assertGenerationSucceeded } from "../src/tasks/runner.mjs";
+import {
+  assertGenerationSucceeded,
+  createTaskMetrics,
+} from "../src/tasks/runner.mjs";
 
 const PNG_SIGNATURE = Buffer.from("89504e470d0a1a0a", "hex");
 
@@ -85,9 +88,11 @@ test("replaces the nullable CloudBase result field atomically", () => {
     },
   };
   const result = { atmosphere_label: "夜景", generation: { ok: true } };
+  const metrics = { schema_version: 1, generation_ms: 1234 };
   const update = prepareTaskUpdate(db, {
     status: "done",
     result,
+    metrics,
     keys: "must-not-persist",
     files: "must-not-persist",
   });
@@ -95,8 +100,60 @@ test("replaces the nullable CloudBase result field atomically", () => {
   assert.equal(update.status, "done");
   assert.equal(update.result.marker, marker);
   assert.equal(update.result.value, result);
+  assert.equal(update.metrics.marker, marker);
+  assert.equal(update.metrics.value, metrics);
   assert.equal(update.keys, undefined);
   assert.equal(update.files, undefined);
+});
+
+test("measures task phases without adding network or database operations", () => {
+  let current = 1_000;
+  const timing = createTaskMetrics(() => current);
+
+  current += 5;
+  timing.enter("prepare");
+  current += 10;
+  timing.enter("analyzing");
+  current += 20;
+  timing.enter("generating");
+  current += 40;
+  timing.enter("result_transfer");
+  current += 5;
+
+  assert.deepEqual(timing.finish(), {
+    schema_version: 1,
+    prepare_ms: 10,
+    analysis_ms: 20,
+    generation_ms: 40,
+    result_transfer_ms: 5,
+    server_total_ms: 80,
+    overhead_ms: 5,
+  });
+});
+
+test("keeps concurrent and failed task timing isolated", () => {
+  let firstNow = 0;
+  let secondNow = 100;
+  const first = createTaskMetrics(() => firstNow);
+  const second = createTaskMetrics(() => secondNow);
+
+  first.enter("prepare");
+  firstNow = 12;
+  second.enter("generating");
+  secondNow = 130;
+
+  assert.deepEqual(first.finish(), {
+    schema_version: 1,
+    prepare_ms: 12,
+    server_total_ms: 12,
+    overhead_ms: 0,
+  });
+  assert.deepEqual(second.finish(), {
+    schema_version: 1,
+    generation_ms: 30,
+    server_total_ms: 30,
+    overhead_ms: 0,
+  });
 });
 
 test("does not accept a completed task without a generated image", () => {
