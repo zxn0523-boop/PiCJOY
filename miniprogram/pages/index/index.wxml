@@ -49,7 +49,7 @@
   <view wx:if="{{testingSetupOpen}}" class="test-setup-mask">
     <view class="test-setup-dialog">
       <text class="test-setup-title">开始体验测试</text>
-      <text class="test-setup-desc">请输入收到的匿名测试编号。我们会记录操作步骤、生成耗时、结果评分、问题标签和修改意见，用于改进产品；不收集昵称或手机号。</text>
+      <text class="test-setup-desc">请输入分配给你的测试编号。测试期间会记录操作步骤、生成耗时、结果评分、问题标签和修改意见，用于产品改进。编号仅用于关联测试记录和必要回访，身份对应信息与测试数据分开保存；小程序内不收集昵称或手机号。</text>
       <input
         class="test-setup-input"
         maxlength="16"

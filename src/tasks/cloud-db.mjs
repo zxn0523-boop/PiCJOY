@@ -35,10 +35,22 @@ export async function dbGetTask(id) {
   return res?.data?.[0] || null;
 }
 
+export function prepareTaskUpdate(db, patch) {
+  const { keys, files, ...safe } = patch;
+  const update = { ...safe };
+  if (Object.prototype.hasOwnProperty.call(update, "result")) {
+    // CloudBase otherwise expands nested object fields. That fails when the
+    // existing value is null (for example: result.atmosphere_label).
+    update.result = db.command.set(update.result);
+  }
+  return update;
+}
+
 export async function dbUpdateTask(id, patch) {
   await ensureCollection();
-  const { keys, files, ...safe } = patch;
-  await collection().doc(id).update(safe);
+  const db = getCloudApp().database();
+  const update = prepareTaskUpdate(db, patch);
+  await collection().doc(id).update(update);
   const task = await dbGetTask(id);
   return task;
 }

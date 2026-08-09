@@ -1,5 +1,19 @@
 import { downloadCloudFile } from "../lib/cloudbase.mjs";
-import { mimeFromBuffer } from "../lib/image.mjs";
+import { normalizeModelImage } from "../lib/image.mjs";
+
+function normalizedUpload(buffer, declaredMime, label) {
+  const normalized = normalizeModelImage(buffer, declaredMime);
+  if (normalized.normalized_from) {
+    console.info(
+      `[image] normalized ${label} from ${normalized.normalized_from} to ${normalized.mimetype}`
+    );
+  }
+  return {
+    buffer: normalized.buffer,
+    mimetype: normalized.mimetype,
+    originalname: `${label}.${normalized.mimetype.split("/")[1] || "jpg"}`,
+  };
+}
 
 export async function urlToUpload(url, label = "image") {
   const resp = await fetch(url, { signal: AbortSignal.timeout(90_000) });
@@ -10,24 +24,15 @@ export async function urlToUpload(url, label = "image") {
   if (!buffer.length) {
     throw new Error(`图片为空：${label}`);
   }
-  const mimetype =
+  const declaredMime =
     resp.headers.get("content-type")?.split(";")[0]?.trim() ||
-    mimeFromBuffer(buffer);
-  return {
-    buffer,
-    mimetype,
-    originalname: `${label}.${mimetype.split("/")[1] || "jpg"}`,
-  };
+    "";
+  return normalizedUpload(buffer, declaredMime, label);
 }
 
 export async function cloudFileToUpload(fileID, label = "image") {
   const buffer = await downloadCloudFile(fileID);
-  const mimetype = mimeFromBuffer(buffer);
-  return {
-    buffer,
-    mimetype,
-    originalname: `${label}.${mimetype.split("/")[1] || "png"}`,
-  };
+  return normalizedUpload(buffer, "", label);
 }
 
 export async function resolveTaskFilesFromUrls(urls) {

@@ -25,6 +25,7 @@ build/
 coverage/
 uploads/
 results/
+pilot_test_data/
 
 # Logs, caches, and local tooling
 *.log

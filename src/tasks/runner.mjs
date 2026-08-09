@@ -20,6 +20,16 @@ import { createTask, getTask, updateTask } from "./store.mjs";
 
 const running = new Set();
 
+export function assertGenerationSucceeded(result) {
+  const generation = result?.generation;
+  if (generation?.ok && (generation.data_url || generation.image_url || generation.remote_url)) {
+    return result;
+  }
+  const err = new Error(generation?.error || "生图服务未返回图片，请稍后重试");
+  err.code = generation?.error_code || "GENERATION_FAILED";
+  throw err;
+}
+
 function fileFromUpload(uploaded) {
   if (!uploaded?.buffer?.length) return null;
   return uploaded;
@@ -159,6 +169,7 @@ async function runTask(taskId) {
       });
     }
 
+    assertGenerationSucceeded(result);
     const finalResult = await attachCloudGenerationUrls(result, taskId);
 
     await updateTask(taskId, {

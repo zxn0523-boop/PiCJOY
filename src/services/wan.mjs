@@ -24,6 +24,33 @@ function extractWanImageUrl(payload) {
   return null;
 }
 
+export function safeWanError(err) {
+  const raw = String(err?.message || err || "万相生图失败");
+  if (/format\s+apng\s+is not supported/i.test(raw)) {
+    return {
+      code: "UNSUPPORTED_APNG",
+      message: "输入图片为动态 PNG，暂不支持，请改用普通 JPG 或 PNG 后重试",
+    };
+  }
+  if (/timeout|timed out|aborterror/i.test(raw)) {
+    return { code: "WAN_TIMEOUT", message: "生图服务响应超时，请稍后重试" };
+  }
+  if (/rate.?limit|too many requests|throttl/i.test(raw)) {
+    return { code: "WAN_RATE_LIMITED", message: "生图服务当前繁忙，请稍后重试" };
+  }
+  if (/sensitive|content.?policy|risk|moderation|inappropriate/i.test(raw)) {
+    return {
+      code: "WAN_CONTENT_REJECTED",
+      message: "图片或描述未通过生图服务审核，请调整内容后重试",
+    };
+  }
+
+  const redacted = raw
+    .replace(/https?:\/\/\S+/gi, "[已隐藏图片地址]")
+    .slice(0, 240);
+  return { code: "WAN_REQUEST_FAILED", message: redacted || "万相生图失败" };
+}
+
 export async function callWanImageGeneration({
   apiKey,
   wanTarget,
@@ -151,8 +178,13 @@ export async function runWanGeneration({
     console.log(`Wan image: ${result.output_size || result.size_param}`);
     return result;
   } catch (err) {
-    const msg = err?.message || String(err);
-    console.error("Wan generation error:", msg);
-    return { ok: false, error: msg, prompt_used: prompt };
+    const safe = safeWanError(err);
+    console.error(`Wan generation error [${safe.code}]:`, safe.message);
+    return {
+      ok: false,
+      error: safe.message,
+      error_code: safe.code,
+      prompt_used: prompt,
+    };
   }
 }

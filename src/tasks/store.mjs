@@ -43,24 +43,29 @@ export async function getTask(id) {
 
 export async function updateTask(id, patch) {
   const task = memory.get(id);
-  if (task) {
-    Object.assign(task, patch, { updatedAt: Date.now() });
-  }
+  const nextPatch = { ...patch, updatedAt: Date.now() };
 
+  let persisted = null;
   if (useCloudDb()) {
-    const previous = persistChains.get(id) || Promise.resolve();
-    const next = previous
-      .then(() => dbUpdateTask(id, { ...patch, updatedAt: Date.now() }))
-      .catch((err) => {
-        console.error("dbUpdateTask failed:", err.message);
-      })
+    const previous = persistChains.get(id);
+    const ready = previous ? previous.catch(() => null) : Promise.resolve();
+    const next = ready
+      .then(() => dbUpdateTask(id, nextPatch))
       .finally(() => {
         if (persistChains.get(id) === next) persistChains.delete(id);
       });
     persistChains.set(id, next);
+    persisted = await next;
   }
 
-  return task || null;
+  // Publish the new in-memory state only after the shared database accepts it.
+  // This prevents one container from reporting "done" while another still sees
+  // a nullable or incomplete result document.
+  if (task) {
+    Object.assign(task, nextPatch);
+  }
+
+  return task || persisted || null;
 }
 
 function slimResult(result) {
