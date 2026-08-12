@@ -19,6 +19,10 @@ const {
 } = require("../../utils/atmosphere-presets");
 const { createAttemptId, trackEvent } = require("../../utils/telemetry");
 const {
+  trackResultImageError,
+  trackResultImageLoad,
+} = require("../../utils/result-image-telemetry");
+const {
   feedbackData,
   rateResult,
   selectResultIssue,
@@ -263,6 +267,14 @@ Page({
   previewResult() {
     if (!this.data.resultUrl) return;
     wx.previewImage({ urls: [this.data.resultUrl] });
+  },
+
+  onResultImageLoad() {
+    trackResultImageLoad(this, "model-render");
+  },
+
+  onResultImageError(event) {
+    trackResultImageError(this, "model-render", event);
   },
 
   toggleRefinement() {

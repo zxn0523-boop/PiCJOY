@@ -9,6 +9,10 @@ const {
 } = require("../../utils/refinement");
 const { createAttemptId, trackEvent } = require("../../utils/telemetry");
 const {
+  trackResultImageError,
+  trackResultImageLoad,
+} = require("../../utils/result-image-telemetry");
+const {
   feedbackData,
   rateResult,
   selectResultIssue,
@@ -223,6 +227,14 @@ Page({
   previewResult() {
     if (!this.data.resultUrl) return;
     wx.previewImage({ urls: [this.data.resultUrl] });
+  },
+
+  onResultImageLoad() {
+    trackResultImageLoad(this, "facade-transfer");
+  },
+
+  onResultImageError(event) {
+    trackResultImageError(this, "facade-transfer", event);
   },
 
   toggleRefinement() {

@@ -96,6 +96,8 @@
       mode="widthFix"
       class="result-img"
       show-menu-by-longpress
+      bindload="onResultImageLoad"
+      binderror="onResultImageError"
       bindtap="previewResult"
     />
     <view class="result-feedback">

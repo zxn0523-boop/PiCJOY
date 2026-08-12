@@ -12,6 +12,8 @@ export const TEST_EVENT_NAMES = new Set([
   "refinement_submitted",
   "refinement_succeeded",
   "refinement_failed",
+  "image_preview_loaded",
+  "image_preview_failed",
   "result_rated",
   "result_issue_selected",
   "result_issue_toggled",
@@ -60,6 +62,8 @@ const PROPERTY_RULES = {
   error_stage: "string",
   error_code: "string",
   error_summary: "string",
+  has_cloud_file: "boolean",
+  url_host: "string",
 };
 
 function cleanString(value, max = 80) {

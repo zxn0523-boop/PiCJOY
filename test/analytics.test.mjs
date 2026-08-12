@@ -75,6 +75,25 @@ test("keeps structured rating reasons and a bounded revision prompt", () => {
   assert.equal(event.properties.issue_selected, true);
 });
 
+test("keeps bounded non-sensitive image preview diagnostics", () => {
+  const event = normalizeTestEvent(validEvent({
+    event_name: "image_preview_failed",
+    properties: {
+      revision_no: 2,
+      has_cloud_file: true,
+      url_host: "example.tcb.qcloud.la",
+      error_stage: "image_component",
+      error_summary: "Failed to load [url]",
+      full_url: "https://example.test/image.png?signature=secret",
+    },
+  }));
+  assert.equal(event.properties.revision_no, 2);
+  assert.equal(event.properties.has_cloud_file, true);
+  assert.equal(event.properties.url_host, "example.tcb.qcloud.la");
+  assert.equal(event.properties.error_stage, "image_component");
+  assert.equal(event.properties.full_url, undefined);
+});
+
 test("creates deterministic pseudonymous actor ids", () => {
   const first = anonymousActorId("openid-a");
   const second = anonymousActorId("openid-a");
